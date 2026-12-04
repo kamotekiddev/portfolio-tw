@@ -70,7 +70,9 @@ Positioning update: the headline now reads “Software engineer × AI engineer.�
 
 Final title edit: shortened the headline to “Software x AI Engineer” at Joshua’s request, retaining the two-line layout. Updated the page metadata and social preview to match.
 
-## Seasonal theme (2026-11-10)
+## Seasonal theme (2026-11-10, removed 2026-12-04)
+
+Removed at the owner's request on 2026-12-04, together with the season picker and ambient layer, when the home page gained the Three.js sky (`specs/008-threejs-background`). The emerald palette below ("Spring") is again the only palette. The notes are kept as history.
 
 Deliberate extension of “type and nothing else” (spec `specs/003-seasonal-theme`): the accent palette now follows the visitor's season, and a restrained, decorative ambient layer sits behind content. Typography and layout are unchanged. Emerald remains the fallback design (no script, unrecognised time zone) and is the spring palette.
 

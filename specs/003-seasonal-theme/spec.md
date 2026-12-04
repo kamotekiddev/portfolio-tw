@@ -4,7 +4,8 @@
 
 **Created**: 2026-11-10
 
-**Status**: Implemented (amended 2026-11-11: FR-017, FR-019); verified in Chromium only
+**Status**: Implemented (amended 2026-11-11: FR-017, FR-019); verified in Chromium only  
+**Removed**: 2026-12-04, at the owner's request (the emerald palette is the only palette again; see docs/redesign-notes.md)
 
 **Input**: User description: "I want to implement seasonal theme on this portfolio. It will be based on where the portfolio is viewed and will show differently based on the user's current season."
 

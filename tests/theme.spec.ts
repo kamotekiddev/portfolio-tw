@@ -18,9 +18,6 @@ const ARTICLE = '/blog/fixture-newest';
 type Theme = 'light' | 'dark';
 type Mode = 'auto' | 'light' | 'dark';
 
-const SEASON_IDS = ['spring', 'summer', 'autumn', 'winter', 'wet', 'dry'] as const;
-type SeasonId = (typeof SEASON_IDS)[number];
-const SEASON_LABELS: Record<SeasonId, string> = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter', wet: 'Wet season', dry: 'Dry season' };
 
 const OFFSETS = {
   'Asia/Manila': '+08:00',
@@ -47,8 +44,6 @@ type VisitOptions = {
   clock?: 'fixed' | 'install';
   /** Raw localStorage entries written (only where absent) before any page script runs. */
   storage?: Record<string, string>;
-  /** A stored manual season (honoured in every region). */
-  season?: SeasonId;
   viewport?: { width: number; height: number };
   colorScheme?: 'light' | 'dark';
   javaScriptEnabled?: boolean;
@@ -103,7 +98,7 @@ const test = base.extend<{ visit: (options?: VisitOptions) => Promise<Page> }>({
           });
         });
       }
-      const seeds: Record<string, string> = { ...(options.storage ?? {}), ...(options.season ? { season: options.season } : {}) };
+      const seeds: Record<string, string> = { ...(options.storage ?? {}) };
       if (Object.keys(seeds).length) {
         await context.addInitScript((entries) => {
           try {
@@ -146,7 +141,7 @@ const test = base.extend<{ visit: (options?: VisitOptions) => Promise<Page> }>({
             (event) => {
               if (event.animationName !== 'theme-icon-in') return;
               const target = event.target as Element;
-              const button = target.closest('.theme-toggle, .season-toggle') as HTMLButtonElement;
+              const button = target.closest('.theme-toggle') as HTMLButtonElement;
               const live = running();
               const effect = live[0]?.effect as KeyframeEffect | undefined;
               const properties: string[] = [];
@@ -160,7 +155,7 @@ const test = base.extend<{ visit: (options?: VisitOptions) => Promise<Page> }>({
               const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
               w.__iconAnim.push({
                 type: 'start',
-                which: button.classList.contains('season-toggle') ? 'season' : 'theme',
+                which: 'theme',
                 target: target.tagName.toLowerCase(),
                 svgCount: button.querySelectorAll('svg').length,
                 running: live.length,
@@ -235,17 +230,6 @@ test.beforeAll(async ({}, testInfo) => {
 
 const html = (page: Page) => page.locator('html');
 const toggle = (page: Page) => page.getByRole('button', { name: /^Theme: / });
-const seasonButton = (page: Page) => page.getByRole('button', { name: /^Season:/ });
-const seasonLabel = (page: Page) => page.locator('div.season-toggle-wrap > span.season-toggle-label');
-const seasonName = (season: SeasonId) => SEASON_LABELS[season];
-const seasonMenu = (page: Page) => page.getByRole('menu', { name: 'Season' });
-/** A menu row by season label; the detected season's row is named "<Label> (Automatic)" (FR-019). */
-const seasonRow = (page: Page, label: string) => seasonMenu(page).getByRole('menuitemradio', { name: new RegExp(`^${label}( \\(Automatic\\))?$`) });
-/** Open the season menu and choose a row with the pointer. */
-async function chooseSeason(page: Page, label: string) {
-  await seasonButton(page).click();
-  await seasonRow(page, label).click();
-}
 
 const NAMES = {
   light: 'Theme: Light',
@@ -641,15 +625,14 @@ test.describe('header toggle (FR-005, FR-006, SC-003)', () => {
   });
 
   for (const theme of ['light', 'dark'] as const) {
-    test(`${theme}: the Auto badge text is at least 4.5:1 on its own background in all six seasons, at rest and on hover; flat`, async ({ visit }) => {
+    test(`${theme}: the Auto badge text is at least 4.5:1 on its own background, at rest and on hover; flat`, async ({ visit }) => {
       const failures: string[] = [];
-      for (const season of SEASON_IDS) {
-        const page = await visit({ time: theme === 'light' ? '10:00:00' : '22:00:00', season });
+      {
+        const page = await visit({ time: theme === 'light' ? '10:00:00' : '22:00:00' });
         await goto(page, '/');
         await hydrated(page);
         await expectTheme(page, theme);
-        await expect(html(page)).toHaveAttribute('data-season', season);
-        const badge = page.locator('.theme-toggle .theme-toggle-badge');
+                const badge = page.locator('.theme-toggle .theme-toggle-badge');
         await expect(badge).toHaveCount(1);
         await expect(badge).toBeVisible();
         const read = () =>
@@ -659,18 +642,18 @@ test.describe('header toggle (FR-005, FR-006, SC-003)', () => {
           });
         const rest = await read();
         await toggle(page).hover(); // (hover: hover): the badge inverts on the accent hover fill
-        const hover = await expect.poll(async () => (await read()).color !== rest.color, { message: `${season}/${theme}: hover restyles the badge` }).toBe(true).then(read);
+        const hover = await expect.poll(async () => (await read()).color !== rest.color, { message: `${theme}: hover restyles the badge` }).toBe(true).then(read);
         await parkPointer(page);
         for (const [state, style] of [['rest', rest], ['hover', hover]] as const) {
-          expect(style.background, `${season}/${theme}/${state}: opaque background`).toMatch(/^rgb\(/);
-          expect(style.color, `${season}/${theme}/${state}: opaque text`).toMatch(/^rgb\(/);
+          expect(style.background, `${theme}/${state}: opaque background`).toMatch(/^rgb\(/);
+          expect(style.color, `${theme}/${state}: opaque text`).toMatch(/^rgb\(/);
           expect(style.opacity).toBe('1');
           expect(style.boxShadow).toBe('none');
           expect(style.backgroundImage).toBe('none');
           const ratio = contrast(style.color, style.background);
-          if (ratio < 4.5) failures.push(`${season}/${theme}/${state}: ${style.color} on ${style.background} = ${ratio.toFixed(2)} (font ${style.fontSize}px)`);
+          if (ratio < 4.5) failures.push(`${theme}/${state}: ${style.color} on ${style.background} = ${ratio.toFixed(2)} (font ${style.fontSize}px)`);
         }
-        expect(`${hover.color}|${hover.background}`, `${season}/${theme}: hover is the inverse of rest`).toBe(`${rest.background}|${rest.color}`);
+        expect(`${hover.color}|${hover.background}`, `${theme}: hover is the inverse of rest`).toBe(`${rest.background}|${rest.color}`);
         await page.context().close();
       }
       expect(failures).toEqual([]);
@@ -1328,73 +1311,15 @@ test.describe('storage cleared while pages are open', () => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-// 8. FR-006, FR-010 - independence from the season
-
-test.describe('independent of the season (FR-006, FR-010)', () => {
-  const states: Array<{ label: string; time: string; storage: Record<string, string>; theme: Theme; name: string }> = [
-    { label: 'Auto by day', time: '12:00:00', storage: {}, theme: 'light', name: NAMES.autoLight },
-    { label: 'Auto by night', time: '22:00:00', storage: {}, theme: 'dark', name: NAMES.autoDark },
-    { label: 'Light at night', time: '22:00:00', storage: MODE_STORAGE('light'), theme: 'light', name: NAMES.light },
-    { label: 'Dark by day', time: '12:00:00', storage: MODE_STORAGE('dark'), theme: 'dark', name: NAMES.dark },
-  ];
-
-  for (const season of SEASON_IDS) {
-    test(`${season}: data-season and the theme class are set together in every mode and the page ground matches the theme`, async ({ visit }) => {
-      for (const state of states) {
-        const page = await visit({ time: state.time, storage: state.storage, season, sampler: true });
-        await goto(page, '/');
-        await hydrated(page);
-        await expect(html(page), `${season} / ${state.label}`).toHaveAttribute('data-season', season);
-        await expectTheme(page, state.theme);
-        await expect(toggle(page)).toHaveAccessibleName(state.name);
-        await expect(seasonButton(page)).toBeEnabled();
-        const ground = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ground').trim());
-        const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-        expect(ground, 'palette token applied').not.toBe('');
-        expect(luminance(background) > 0.3, `${season} / ${state.label}: ${state.theme} ground ${background}`).toBe(state.theme === 'light');
-        await expectNoWrongPaint(page, state.theme, `${season} / ${state.label}`);
-        await page.context().close();
-      }
-    });
-  }
-
-  test('choosing a season never changes the mode, and cycling the mode never changes the season', async ({ visit }) => {
-    const page = await visit({ time: '22:00:00' }); // Manila in January: dry
-    await goto(page, '/');
-    await hydrated(page);
-    await expect(html(page)).toHaveAttribute('data-season', 'dry');
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Auto (currently dry season)');
-    await chooseSeason(page, 'Wet season'); // a manual choice
-    await expect(html(page)).toHaveAttribute('data-season', 'wet');
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Wet season');
-    await expect(toggle(page)).toHaveAccessibleName(NAMES.autoDark);
-    await expectTheme(page, 'dark');
-    expect(await stored(page, 'theme-mode')).toBe('auto');
-    expect(await stored(page, 'season')).toBe('wet');
-    for (const name of [NAMES.light, NAMES.autoDark, NAMES.light]) { // at night the flip alternates Light and Auto
-      await toggle(page).click();
-      await expect(toggle(page)).toHaveAccessibleName(name);
-      await expect(html(page)).toHaveAttribute('data-season', 'wet');
-      expect(await stored(page, 'season')).toBe('wet');
-    }
-    await chooseSeason(page, 'Dry season'); // the detected row: back to Automatic
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Auto (currently dry season)');
-    expect(await stored(page, 'season')).toBe('auto');
-    await expect(toggle(page)).toHaveAccessibleName(NAMES.light); // three presses at night: Light, Auto, Light - untouched by the season
-  });
-});
-
-// ---------------------------------------------------------------------------------------------------------------
 // 9. FR-009 - no JavaScript
 
 test.describe('scripts disabled (FR-009)', () => {
   for (const time of ['12:00:00', '22:00:00']) {
-    test(`at ${time} the existing dark design is shown with full content and navigation, and no season`, async ({ visit }) => {
+    test(`at ${time} the existing dark design is shown with full content and navigation`, async ({ visit }) => {
       const page = await visit({ javaScriptEnabled: false, time });
       await goto(page, '/');
       await expect(html(page)).toHaveClass(/\bdark\b/);
       await expect(html(page)).not.toHaveClass(/\blight\b/);
-      await expect(html(page)).not.toHaveAttribute('data-season', /.*/);
       const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
       expect(luminance(background), `dark ground ${background}`).toBeLessThan(0.3);
       await expect(page.locator('main')).toBeVisible();
@@ -1424,7 +1349,7 @@ test.describe('scripts disabled (FR-009)', () => {
 test.describe('header controls without overflow (SC-006)', () => {
   for (const width of [390, 768, 1440]) {
     for (const theme of ['light', 'dark'] as const) {
-      test(`${theme} at ${width}px: home and article have no horizontal overflow; season picker and theme toggle are visible, enabled and apart`, async ({ visit }) => {
+      test(`${theme} at ${width}px: home and article have no horizontal overflow; the theme toggle is visible and enabled`, async ({ visit }) => {
         const viewport = { width, height: width === 390 ? 844 : 900 };
         const page = await visit({ viewport, storage: MODE_STORAGE(theme) });
         for (const route of ['/', ARTICLE]) {
@@ -1432,18 +1357,12 @@ test.describe('header controls without overflow (SC-006)', () => {
           await hydrated(page);
           await expectTheme(page, theme);
           await noOverflow(page);
-          await expect(seasonButton(page)).toBeVisible();
-          await expect(seasonButton(page)).toBeEnabled();
           await expect(toggle(page)).toBeVisible();
           await expect(toggle(page)).toBeEnabled();
-          await inside(seasonButton(page), viewport);
           await inside(toggle(page), viewport);
-          const season = (await seasonButton(page).boundingBox())!;
           const themeBox = (await toggle(page).boundingBox())!;
           expect(themeBox.width, 'touch target width').toBeGreaterThanOrEqual(24);
           expect(themeBox.height, 'touch target height').toBeGreaterThanOrEqual(24);
-          const overlap = Math.min(season.x + season.width, themeBox.x + themeBox.width) - Math.max(season.x, themeBox.x);
-          expect(overlap, 'season picker and theme toggle must not overlap').toBeLessThanOrEqual(0);
           for (const link of await page.locator('.main-nav a').all()) {
             await expect(link).toBeVisible();
             await inside(link, viewport);
@@ -1460,25 +1379,6 @@ test.describe('header controls without overflow (SC-006)', () => {
     }
   }
 
-  test('390px: the open season menu stays inside the viewport and the theme toggle still works around it', async ({ visit }) => {
-    const viewport = { width: 390, height: 844 };
-    for (const theme of ['light', 'dark'] as const) {
-      const page = await visit({ viewport, storage: MODE_STORAGE(theme) });
-      await goto(page, '/');
-      await hydrated(page);
-      await seasonButton(page).click();
-      await expect(seasonMenu(page)).toBeVisible();
-      await inside(seasonMenu(page), viewport);
-      await noOverflow(page);
-      await expect(toggle(page)).toBeEnabled();
-      await inside(toggle(page), viewport);
-      await page.keyboard.press('Escape');
-      await expect(seasonMenu(page)).toHaveCount(0);
-      await toggle(page).click();
-      await expect(toggle(page)).toHaveAccessibleName(nameFor(theme === 'light' ? 'dark' : 'auto', theme === 'light' ? 'dark' : 'light'));
-      await page.context().close();
-    }
-  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1529,7 +1429,7 @@ test.describe('storage unavailable (edge case)', () => {
     });
   }
 
-  test('a manual choice made at night lasts through client-side navigation within the page view (as the season toggle does)', async ({ visit }) => {
+  test('a manual choice made at night lasts through client-side navigation within the page view', async ({ visit }) => {
     // <Header> lives in the (home) and blog layouts, so ThemeToggle remounts on home -> blog. With storage blocked the
     // toggle keeps the chosen mode in module scope so the choice survives that remount (the spec's edge case: "a
     // manual choice lasts for the page view").
@@ -1565,8 +1465,6 @@ test.describe('runtime health', () => {
     await expect(toggle(page)).toHaveAccessibleName(NAMES.autoLight);
     await page.clock.runFor(11_000); // crosses 18:00 in Auto
     await expectTheme(page, 'dark');
-    await chooseSeason(page, 'Wet season');
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Wet season');
     expect(realErrors(errors)).toEqual([]);
 
     // Navigation runs on real timers: webpack's chunk-load timeout is a timer, so it cannot be driven under a paused fake clock.
@@ -1633,7 +1531,6 @@ async function boxes(page: Page) {
     };
     return {
       header: rect('.site-header'),
-      season: rect('.season-toggle'),
       theme: rect('.theme-toggle'),
       wrap: rect('.theme-toggle-wrap'),
       scrollHeight: document.documentElement.scrollHeight,
@@ -1681,7 +1578,7 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
     expect(facts.children).toEqual(['button.theme-toggle', 'span.theme-toggle-label']);
     expect(facts.siblings).toBe(true);
     expect(facts.inButton).toBe(false);
-    expect(facts.controls).toEqual(['season-toggle-wrap', 'theme-toggle-wrap']);
+    expect(facts.controls).toEqual(['theme-toggle-wrap']);
     expect(facts).toMatchObject({ ariaHidden: 'true', tabindex: null, focusableInside: 0, pointerEvents: 'none', position: 'absolute', spanTag: 'SPAN' });
     expect(facts.transitionDurations.every((value) => value === 0), 'no transition').toBe(true);
     expect(facts.animationName).toBe('none');
@@ -1830,9 +1727,6 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
       await page.clock.runFor(10_000); // hover has no timeout
       await expect(modeLabel(page)).toBeVisible();
       await parkPointer(page);
-      await expect(modeLabel(page)).toBeHidden();
-      // Hovering the season button or the label's own area does not count.
-      await seasonButton(page).hover();
       await expect(modeLabel(page)).toBeHidden();
     });
 
@@ -1993,133 +1887,14 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
     });
   });
 
-  test.describe('one header label at a time, with the season menu', () => {
-    /** The labels that are displayed right now. */
-    const shownLabels = (page: Page) =>
-      page.evaluate(() => Array.from(document.querySelectorAll('.theme-toggle-label, .season-toggle-label')).filter((label) => getComputedStyle(label).display !== 'none').map((label) => label.className));
-
-    test('opening the season menu hides both labels; choosing a season shows only the season label', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      await toggle(page).click(); // the theme label is flashing
-      await parkPointer(page);
-      expect(await shownLabels(page)).toEqual(['theme-toggle-label']);
-      await seasonButton(page).click();
-      await expect(seasonMenu(page)).toBeVisible();
-      expect(await shownLabels(page), 'the theme label is hidden while the menu is open').toEqual([]);
-      await toggle(page).hover(); // hovering the theme toggle must not bring its label back over the menu
-      expect(await shownLabels(page)).toEqual([]);
-      await parkPointer(page);
-      await seasonRow(page, 'Wet season').click();
-      await parkPointer(page);
-      await expect(seasonMenu(page)).toHaveCount(0);
-      await expect(seasonLabel(page)).toBeVisible();
-      expect(await shownLabels(page)).toEqual(['season-toggle-label']);
-      await page.clock.runFor(1_900);
-      expect(await shownLabels(page)).toEqual(['season-toggle-label']);
-      await page.clock.runFor(200);
-      expect(await shownLabels(page)).toEqual([]);
-    });
-
-    test('pressing the theme toggle while the season label flashes swaps them: never two labels, no leftover timer', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      await chooseSeason(page, 'Wet season');
-      await parkPointer(page);
-      expect(await shownLabels(page)).toEqual(['season-toggle-label']);
-      await toggle(page).click();
-      await parkPointer(page);
-      await expect(modeLabel(page)).toBeVisible();
-      await expect(seasonLabel(page)).toBeHidden();
-      expect(await shownLabels(page)).toEqual(['theme-toggle-label']);
-      await page.clock.runFor(1_900);
-      expect(await shownLabels(page)).toEqual(['theme-toggle-label']);
-      await page.clock.runFor(200);
-      expect(await shownLabels(page)).toEqual([]);
-      await page.clock.runFor(5_000);
-      expect(await shownLabels(page)).toEqual([]);
-    });
-
-    test('hovering the other button replaces a flashing label; hover and focus never stack', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      await chooseSeason(page, 'Wet season');
-      await parkPointer(page);
-      await expect(seasonLabel(page)).toBeVisible();
-      await toggle(page).hover();
-      await expect(modeLabel(page)).toBeVisible();
-      await expect(seasonLabel(page)).toBeHidden();
-      expect(await shownLabels(page)).toEqual(['theme-toggle-label']);
-      await seasonButton(page).hover();
-      await expect(seasonLabel(page)).toBeVisible();
-      await expect(modeLabel(page)).toBeHidden();
-      await parkPointer(page);
-      await toggle(page).click();
-      await parkPointer(page);
-      await expect(modeLabel(page)).toBeVisible();
-      for (let i = 0; i < 30 && !(await page.evaluate(() => document.activeElement?.classList.contains('season-toggle'))); i += 1) await page.keyboard.press('Tab');
-      await expect(seasonButton(page)).toBeFocused();
-      await expect(seasonLabel(page)).toBeVisible();
-      await expect(modeLabel(page)).toBeHidden();
-      expect(await shownLabels(page)).toEqual(['season-toggle-label']);
-      await page.keyboard.press('Tab');
-      await expect(toggle(page)).toBeFocused();
-      await expect(modeLabel(page)).toBeVisible();
-      await expect(seasonLabel(page)).toBeHidden();
-      expect(await shownLabels(page)).toEqual(['theme-toggle-label']);
-    });
-
-    test('touch: choosing a season then tapping the theme toggle shows only the latest label for about two seconds', async ({ visit }) => {
-      const page = await pausedPage(visit, { touch: true, viewport: { width: 390, height: 844 } });
-      await seasonButton(page).tap();
-      await expect(seasonMenu(page)).toBeVisible();
-      expect(await shownLabels(page)).toEqual([]);
-      await seasonRow(page, 'Wet season').tap();
-      await expect(seasonMenu(page)).toHaveCount(0);
-      await expect(seasonLabel(page)).toBeVisible();
-      await expect(seasonLabel(page)).toHaveText('Wet season');
-      await page.clock.runFor(1_000);
-      await toggle(page).tap();
-      await expect(modeLabel(page)).toBeVisible();
-      await expect(seasonLabel(page)).toBeHidden();
-      expect(await shownLabels(page)).toEqual(['theme-toggle-label']);
-      await page.clock.runFor(1_900);
-      await expect(modeLabel(page)).toBeVisible();
-      await page.clock.runFor(200);
-      expect(await shownLabels(page)).toEqual([]);
-      await page.clock.runFor(5_000);
-      expect(await shownLabels(page)).toEqual([]);
-    });
-
-    test('at every step of a mixed sequence at most one label is displayed', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      const steps: Array<() => Promise<void>> = [
-        () => chooseSeason(page, 'Wet season'),
-        () => toggle(page).click(),
-        () => seasonButton(page).hover(),
-        () => toggle(page).hover(),
-        () => parkPointer(page),
-        () => seasonButton(page).click(),
-        () => toggle(page).hover(),
-        () => page.keyboard.press('Escape'),
-        () => page.keyboard.press('Tab'),
-        () => page.keyboard.press('Shift+Tab'),
-        () => page.clock.runFor(700),
-        () => toggle(page).click(),
-        () => page.clock.runFor(2_100),
-      ];
-      for (let index = 0; index < steps.length; index += 1) {
-        await steps[index]();
-        const shown = await shownLabels(page);
-        expect(shown.length, `after step ${index}: ${shown.join(', ')}`).toBeLessThanOrEqual(1);
-      }
-    });
-  });
 
   test.describe('layout (SC-006, SC-007)', () => {
     for (const width of [390, 768, 1440]) {
       for (const theme of ['light', 'dark'] as const) {
-        for (const season of ['none', 'winter'] as const) {
-          test(`${theme} at ${width}px${season === 'winter' ? ' with the winter season' : ''}: shown vs hidden changes no position or height; the label is inside the viewport`, async ({ visit }) => {
+        {
+          test(`${theme} at ${width}px: shown vs hidden changes no position or height; the label is inside the viewport`, async ({ visit }) => {
             const viewport = { width, height: width === 390 ? 844 : 900 };
-            const page = await visit({ viewport, storage: MODE_STORAGE(theme), ...(season === 'winter' ? { season: 'winter' as const } : {}) });
+            const page = await visit({ viewport, storage: MODE_STORAGE(theme) });
             for (const route of ['/', ARTICLE]) {
               await goto(page, route);
               await hydrated(page);
@@ -2146,10 +1921,10 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
     }
 
     for (const width of [390, 768, 1440]) {
-      for (const season of ['none', 'winter'] as const) {
-        test(`${width}px${season === 'winter' ? ' winter' : ''}: a click through the label's centre reaches the element underneath`, async ({ visit }) => {
+      {
+        test(`${width}px: a click through the label's centre reaches the element underneath`, async ({ visit }) => {
           const viewport = { width, height: width === 390 ? 844 : 900 };
-          const page = await pausedPage(visit, { viewport, ...(season === 'winter' ? { season: 'winter' as const } : {}) });
+          const page = await pausedPage(visit, { viewport });
           await page.evaluate(() => {
             const clicks: string[] = [];
             (window as unknown as { __clicks: string[] }).__clicks = clicks;
@@ -2190,15 +1965,14 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
     }
 
     for (const theme of ['light', 'dark'] as const) {
-      test(`${theme}: the label's text on its own fill is at least 4.5:1 in all six seasons; flat (no border, shadow or image)`, async ({ visit }) => {
+      test(`${theme}: the label's text on its own fill is at least 4.5:1; flat (no border, shadow or image)`, async ({ visit }) => {
         const failures: string[] = [];
-        for (const season of SEASON_IDS) {
-          const page = await visit({ storage: MODE_STORAGE(theme), season });
+        {
+          const page = await visit({ storage: MODE_STORAGE(theme) });
           await goto(page, '/');
           await hydrated(page);
           await expectTheme(page, theme);
-          await expect(html(page)).toHaveAttribute('data-season', season);
-          await toggle(page).hover();
+                    await toggle(page).hover();
           await expect(modeLabel(page)).toBeVisible();
           // Read the label's own computed colours at test time; no particular token is assumed for either.
           const style = await modeLabel(page).evaluate((node) => {
@@ -2215,15 +1989,15 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
               filter: computed.filter,
             };
           });
-          expect(style.opacity, `${season}/${theme}: opacity`).toBe('1');
-          expect(style.background, `${season}/${theme}: the fill must be opaque (alpha 1)`).toMatch(/^rgb\(/);
-          expect(style.color, `${season}/${theme}: text colour must be opaque`).toMatch(/^rgb\(/);
-          expect(style.borderWidths.every((width) => parseFloat(width) === 0), `${season}/${theme}: no border width (${style.borderWidths.join(' ')})`).toBe(true);
-          expect(style.boxShadow, `${season}/${theme}: no box-shadow`).toBe('none');
-          expect(style.backgroundImage, `${season}/${theme}: no background-image`).toBe('none');
-          expect(style.filter, `${season}/${theme}: no filter`).toBe('none');
+          expect(style.opacity, `${theme}: opacity`).toBe('1');
+          expect(style.background, `${theme}: the fill must be opaque (alpha 1)`).toMatch(/^rgb\(/);
+          expect(style.color, `${theme}: text colour must be opaque`).toMatch(/^rgb\(/);
+          expect(style.borderWidths.every((width) => parseFloat(width) === 0), `${theme}: no border width (${style.borderWidths.join(' ')})`).toBe(true);
+          expect(style.boxShadow, `${theme}: no box-shadow`).toBe('none');
+          expect(style.backgroundImage, `${theme}: no background-image`).toBe('none');
+          expect(style.filter, `${theme}: no filter`).toBe('none');
           const ratio = contrast(style.color, style.background);
-          if (ratio < 4.5) failures.push(`${season}/${theme}: ${style.color} on ${style.background} = ${ratio.toFixed(2)}`);
+          if (ratio < 4.5) failures.push(`${theme}: ${style.color} on ${style.background} = ${ratio.toFixed(2)}`);
           await page.context().close();
         }
         expect(failures).toEqual([]);
@@ -2244,11 +2018,9 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
     await parkPointer(paused);
     await toggle(paused).click();
     await paused.clock.runFor(FLASH_MS + 100);
-    await seasonButton(paused).click();
-    await paused.keyboard.press('Escape');
     expect(realErrors(pausedErrors)).toEqual([]);
 
-    // Phase 2, real timers: navigation while a label timer is pending, keyboard, season menu, 404.
+    // Phase 2, real timers: navigation while a label timer is pending, keyboard, 404.
     const page = await visit({ time: '10:00:00' });
     const errors = watchErrors(page);
     await goto(page, '/');
@@ -2262,8 +2034,6 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
     for (let i = 0; i < 30 && !(await page.evaluate(() => document.activeElement?.classList.contains('theme-toggle'))); i += 1) await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Space');
-    await seasonButton(page).click();
-    await page.keyboard.press('Escape');
     await goto(page, '/definitely-not-a-page');
     await hydrated(page);
     expect(realErrors(errors)).toEqual([]);
@@ -2285,7 +2055,7 @@ test.describe('visible mode label (FR-012, SC-007)', () => {
 
 type IconStart = {
   type: 'start';
-  which: 'season' | 'theme';
+  which: 'theme';
   target: string;
   svgCount: number;
   running: number;
@@ -2302,7 +2072,6 @@ type IconStart = {
 };
 const iconEvents = (page: Page) => page.evaluate(() => (window as unknown as { __iconAnim: Array<{ type: string }> }).__iconAnim);
 const iconStarts = async (page: Page) => ((await iconEvents(page)).filter((event) => event.type === 'start') as unknown as IconStart[]).filter((start) => start.which === 'theme');
-const seasonIconStarts = async (page: Page) => ((await iconEvents(page)).filter((event) => event.type === 'start') as unknown as IconStart[]).filter((start) => start.which === 'season');
 const iconEnds = async (page: Page) => (await iconEvents(page)).filter((event) => event.type === 'end').length;
 const maxRunning = (page: Page) => page.evaluate(() => (window as unknown as { __iconMaxRunning: number }).__iconMaxRunning);
 /** Two animation frames: anything that was going to start on the last change has started. */
@@ -2581,7 +2350,7 @@ test.describe('icon animation (FR-013)', () => {
           visibleStyle: visible[0] ? { opacity: getComputedStyle(visible[0]).opacity, transform: getComputedStyle(visible[0]).transform, animationName: getComputedStyle(visible[0]).animationName, visibility: getComputedStyle(visible[0]).visibility, width: getComputedStyle(visible[0]).width, height: getComputedStyle(visible[0]).height, animations: visible[0].getAnimations().length } : null,
           root: document.documentElement.className,
           badge: badge ? { text: badge.textContent, hidden: badge.getAttribute('aria-hidden'), display: getComputedStyle(badge).display, pointer: getComputedStyle(badge).pointerEvents } : null,
-          animations: document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest?.('.theme-toggle')).length, // the season's ambient particles are not the toggle's
+          animations: document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest?.('.theme-toggle')).length,
         };
       });
       expect(state.classes.some((name) => /theme-toggle-icon-light/.test(name)), 'sun in the markup').toBe(true);
@@ -2628,708 +2397,6 @@ test.describe('icon animation (FR-013)', () => {
       const shiftAfter = await page.evaluate(() => (window as unknown as { __shift: number }).__shift);
       expect(shiftAfter - shiftBefore).toBeLessThan(0.01);
       await noOverflow(page);
-    });
-  }
-});
-
-// ---------------------------------------------------------------------------------------------------------------
-// 15. FR-017, FR-019 (spec 003) and parity with FR-005/012/013 (spec 004) - the season menu
-
-const seasonWrap = (page: Page) => page.locator('div.season-toggle-wrap');
-
-/** Manila in January is dry season; Berlin in January is winter. */
-const SEASON_AUTO_NAME = 'Season: Auto (currently dry season)';
-
-async function seasonIconState(page: Page) {
-  return seasonButton(page).evaluate((node) => {
-    const svgs = Array.from(node.querySelectorAll('svg'));
-    const badges = Array.from(node.querySelectorAll('.season-toggle-badge'));
-    const badge = badges[0] as HTMLElement | undefined;
-    const box = node.getBoundingClientRect();
-    const badgeBox = badge?.getBoundingClientRect();
-    return {
-      svgCount: svgs.length,
-      svgHidden: svgs.map((svg) => svg.getAttribute('aria-hidden')),
-      svgSize: svgs.map((svg) => [parseFloat(getComputedStyle(svg).width), parseFloat(getComputedStyle(svg).height)]),
-      shape: svgs[0]?.innerHTML ?? '',
-      badgeCount: badges.length,
-      badgeText: badge?.textContent ?? null,
-      badgeHidden: badge?.getAttribute('aria-hidden') ?? null,
-      badgePointerEvents: badge ? getComputedStyle(badge).pointerEvents : null,
-      badgeSize: badgeBox ? [Math.round(badgeBox.width), Math.round(badgeBox.height)] : null,
-      badgeInside: badgeBox ? badgeBox.left >= box.left - 0.5 && badgeBox.top >= box.top - 0.5 && badgeBox.right <= box.right + 0.5 && badgeBox.bottom <= box.bottom + 0.5 : null,
-      text: node.textContent,
-    };
-  });
-}
-
-test.describe('season menu button: markup, label, icon and badge (FR-017, FR-019; parity with spec 004)', () => {
-  test('label markup: a decorative sibling inside div.season-toggle-wrap; hidden on load, after reload and after navigation', async ({ visit }) => {
-    const page = await visit({ time: '10:00:00' });
-    await goto(page, '/');
-    await expect(seasonLabel(page)).toBeHidden(); // pre-hydration
-    await hydrated(page);
-    await expect(seasonLabel(page)).toBeHidden();
-    const facts = await page.evaluate(() => {
-      const wrap = document.querySelector('div.season-toggle-wrap')!;
-      const label = document.querySelector('span.season-toggle-label') as HTMLElement;
-      const style = getComputedStyle(label);
-      const durations = (value: string) => value.split(',').map((part) => parseFloat(part));
-      return {
-        children: Array.from(wrap.children).map((child) => `${child.tagName.toLowerCase()}.${child.className}`),
-        controls: Array.from(document.querySelector('.header-controls')!.children).map((child) => child.className),
-        ariaHidden: label.getAttribute('aria-hidden'),
-        tabindex: label.getAttribute('tabindex'),
-        focusableInside: label.querySelectorAll('a, button, input, select, textarea, [tabindex]').length,
-        pointerEvents: style.pointerEvents,
-        position: style.position,
-        display: style.display,
-        transitions: durations(style.transitionDuration),
-        animationName: style.animationName,
-        animationDurations: durations(style.animationDuration),
-        labelCount: document.querySelectorAll('.season-toggle-label').length,
-      };
-    });
-    expect(facts.children).toEqual(['button.season-toggle', 'span.season-toggle-label']);
-    expect(facts.controls).toEqual(['season-toggle-wrap', 'theme-toggle-wrap']);
-    expect(facts).toMatchObject({ ariaHidden: 'true', tabindex: null, focusableInside: 0, pointerEvents: 'none', position: 'absolute', display: 'none', animationName: 'none', labelCount: 1 });
-    expect(facts.transitions.every((value) => value === 0)).toBe(true);
-    expect(facts.animationDurations.every((value) => value === 0)).toBe(true);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await hydrated(page);
-    await expect(seasonLabel(page)).toBeHidden();
-    await page.getByRole('link', { name: 'Blog' }).first().click();
-    await expect(page).toHaveURL(/\/blog\/?$/);
-    await hydrated(page);
-    await expect(seasonLabel(page)).toBeHidden();
-    let reachedLabel = false;
-    for (let i = 0; i < 40 && !reachedLabel; i += 1) {
-      await page.keyboard.press('Tab');
-      reachedLabel = await page.evaluate(() => !!document.activeElement?.closest('.season-toggle-label'));
-    }
-    expect(reachedLabel).toBe(false);
-  });
-
-  test('label text: "Auto · <season> now" in Auto, the season name when chosen; "Auto" before hydration and where nothing is detected', async ({ visit }) => {
-    const cases: Array<[string, string, string]> = [
-      ['Asia/Manila', '2026-11-15T12:00:00Z', 'Auto · wet season now'],
-      ['Asia/Manila', '2026-02-15T12:00:00Z', 'Auto · dry season now'],
-      ['Europe/Berlin', '2026-11-15T12:00:00Z', 'Auto · autumn now'],
-      ['Australia/Sydney', '2026-01-15T12:00:00Z', 'Auto · summer now'],
-      ['UTC', '2026-01-15T12:00:00Z', 'Auto'],
-    ];
-    for (const [zone, now, auto] of cases) {
-      const page = await visit({ zone: zone as Zone, time: Date.parse(now) });
-      await goto(page, '/');
-      await hydrated(page);
-      await expect(seasonLabel(page)).toHaveText(auto);
-      await chooseSeason(page, 'Winter');
-      await expect(seasonLabel(page)).toHaveText('Winter');
-      await page.context().close();
-    }
-    const blocked = await visit({ blockScripts: true });
-    await goto(blocked, '/');
-    await expect(seasonLabel(blocked)).toHaveText('Auto');
-    await expect(seasonLabel(blocked)).toBeHidden();
-    await expect(seasonButton(blocked)).toHaveAccessibleName('Season: Auto');
-    await expect(seasonButton(blocked)).toBeDisabled();
-  });
-
-  test.describe('when the label is visible (closed button, desktop)', () => {
-    test('hover shows it and the pointer leaving hides it', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      await expect(seasonLabel(page)).toBeHidden();
-      await seasonButton(page).hover();
-      await expect(seasonLabel(page)).toBeVisible();
-      await expect(seasonLabel(page)).toHaveText('Auto · dry season now');
-      await page.clock.runFor(10_000);
-      await expect(seasonLabel(page)).toBeVisible();
-      await parkPointer(page);
-      await expect(seasonLabel(page)).toBeHidden();
-    });
-
-    test('keyboard focus shows it, blur hides it, and it stays hidden while the menu is open', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      for (let i = 0; i < 30 && !(await page.evaluate(() => document.activeElement?.classList.contains('season-toggle'))); i += 1) await page.keyboard.press('Tab');
-      await expect(seasonButton(page)).toBeFocused();
-      await expect(seasonLabel(page)).toBeVisible();
-      await page.keyboard.press('Enter');
-      await expect(seasonMenu(page)).toBeVisible();
-      await expect(seasonLabel(page)).toBeHidden();
-      await page.keyboard.press('Escape');
-      await expect(seasonButton(page)).toBeFocused();
-      await expect(seasonLabel(page)).toBeVisible();
-      await page.keyboard.press('Tab');
-      await expect(seasonLabel(page)).toBeHidden();
-    });
-
-    test('hovering the button with the menu open does not show the label', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      await seasonButton(page).click();
-      await expect(seasonMenu(page)).toBeVisible();
-      await expect(seasonLabel(page)).toBeHidden();
-      await seasonButton(page).hover();
-      await expect(seasonLabel(page)).toBeHidden();
-      await page.keyboard.press('Escape');
-    });
-
-    test('after choosing a season the label shows for about two seconds (visible at +1.9 s, hidden at +2.1 s)', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      await chooseSeason(page, 'Wet season');
-      await parkPointer(page);
-      await expect(seasonMenu(page)).toHaveCount(0);
-      await expect(seasonLabel(page)).toBeVisible();
-      await expect(seasonLabel(page)).toHaveText('Wet season');
-      await page.clock.runFor(1_900);
-      await expect(seasonLabel(page)).toBeVisible();
-      await page.clock.runFor(200);
-      await expect(seasonLabel(page)).toBeHidden(); // the mouse choice must not leave it stuck via :focus
-      await expect(seasonButton(page)).toBeFocused(); // focus returned to the button, which is exactly what is being ruled out
-    });
-
-    for (const key of ['Enter', 'Space'] as const) {
-      test(`choosing with ${key} shows it for about two seconds once focus is gone`, async ({ visit }) => {
-        const page = await pausedPage(visit);
-        for (let i = 0; i < 30 && !(await page.evaluate(() => document.activeElement?.classList.contains('season-toggle'))); i += 1) await page.keyboard.press('Tab');
-        await page.keyboard.press(key); // open
-        await expect(seasonMenu(page)).toBeVisible();
-        await page.keyboard.press('ArrowDown'); // dry -> the first row (wrap): spring
-        await page.keyboard.press(key); // choose
-        await expect(seasonButton(page)).toHaveAccessibleName('Season: Spring');
-        await expect(seasonLabel(page)).toHaveText('Spring');
-        await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-        await expect(seasonLabel(page)).toBeVisible();
-        await page.clock.runFor(1_900);
-        await expect(seasonLabel(page)).toBeVisible();
-        await page.clock.runFor(200);
-        await expect(seasonLabel(page)).toBeHidden();
-      });
-    }
-
-    test('a second choice restarts the timer', async ({ visit }) => {
-      const page = await pausedPage(visit);
-      await chooseSeason(page, 'Wet season');
-      await page.clock.runFor(1_500);
-      await chooseSeason(page, 'Spring');
-      await parkPointer(page);
-      await expect(seasonLabel(page)).toHaveText('Spring');
-      await page.clock.runFor(1_500);
-      await expect(seasonLabel(page)).toBeVisible();
-      await page.clock.runFor(600);
-      await expect(seasonLabel(page)).toBeHidden();
-    });
-  });
-
-  test('touch: opening shows no label, choosing a row shows it for about two seconds, and nothing sticks', async ({ visit }) => {
-    const page = await pausedPage(visit, { touch: true, viewport: { width: 390, height: 844 } });
-    await seasonButton(page).tap();
-    await expect(seasonMenu(page)).toBeVisible();
-    await expect(seasonLabel(page)).toBeHidden();
-    await seasonRow(page, 'Wet season').tap();
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Wet season');
-    await expect(seasonLabel(page)).toBeVisible();
-    await page.clock.runFor(1_900);
-    await expect(seasonLabel(page)).toBeVisible();
-    await page.clock.runFor(200);
-    await expect(seasonLabel(page)).toBeHidden();
-    await page.clock.runFor(5_000);
-    await expect(seasonLabel(page)).toBeHidden();
-  });
-
-  test('icon and badge: one aria-hidden svg after mount; the Auto badge only in Auto; each season has its own icon, and the compass shows where nothing is detected', async ({ visit }) => {
-    const shapes: string[] = [];
-    for (const season of SEASON_IDS) {
-      const page = await visit({ season, time: '10:00:00' });
-      await goto(page, '/');
-      await hydrated(page);
-      await expect(html(page)).toHaveAttribute('data-season', season);
-      // A stored season is a manual choice in every region, even when it equals the detected one: no badge.
-      await expect(seasonButton(page)).toHaveAccessibleName(`Season: ${seasonName(season)}`);
-      const state = await seasonIconState(page);
-      expect(state, `${season}`).toMatchObject({ svgCount: 1, svgHidden: ['true'], svgSize: [[20, 20]], badgeCount: 0, text: '' });
-      shapes.push(state.shape);
-      await page.context().close();
-    }
-    expect(new Set(shapes).size, 'six seasons, six distinct icons').toBe(6);
-
-    for (const [zone, expected] of [['Europe/Berlin', 'winter'], ['Asia/Manila', 'dry']] as const) {
-      const page = await visit({ zone, time: '10:00:00' });
-      await goto(page, '/');
-      await hydrated(page);
-      const auto = await seasonIconState(page);
-      expect(auto, `${zone}: Auto`).toMatchObject({ svgCount: 1, svgHidden: ['true'], svgSize: [[20, 20]], badgeCount: 1, badgeText: 'A', badgeHidden: 'true', badgePointerEvents: 'none', badgeSize: [16, 16], badgeInside: true });
-      await expect(html(page)).toHaveAttribute('data-season', expected);
-      expect(auto.shape, `${zone}: Auto shows the applied season's icon`).toBe(shapes[SEASON_IDS.indexOf(expected)]);
-      // A chosen season is applied in the next frame (spec 005 reveal), so wait for the button to show it before reading.
-      await chooseSeason(page, 'Spring');
-      await expect(seasonButton(page)).toHaveAccessibleName('Season: Spring');
-      expect((await seasonIconState(page)).badgeCount, 'no badge once chosen').toBe(0);
-      await chooseSeason(page, seasonName(expected)); // the detected row: Automatic again
-      await expect(seasonButton(page)).toHaveAccessibleName(/^Season: Auto \(currently /);
-      expect((await seasonIconState(page)).badgeCount, 'the badge is back').toBe(1);
-      await page.context().close();
-    }
-
-    const utc = await visit({ zone: 'UTC', time: '12:00:00' });
-    await goto(utc, '/');
-    await hydrated(utc);
-    const compass = await seasonIconState(utc);
-    expect(compass, 'UTC: Auto with nothing detected').toMatchObject({ svgCount: 1, badgeCount: 1, badgeText: 'A' });
-    expect(shapes.includes(compass.shape), 'the neutral compass is none of the six season icons').toBe(false);
-    await expect(utc.locator('div.season-toggle-wrap')).toBeVisible();
-  });
-
-  test('before hydration: all seven icons are in the markup, exactly the one matching html[data-season] shows, with the badge', async ({ visit }) => {
-    for (const [options, expectedClass] of [
-      [{ blockScripts: true, zone: 'Europe/Berlin' as Zone }, 'season-toggle-icon-winter'],
-      [{ blockScripts: true, zone: 'Asia/Manila' as Zone }, 'season-toggle-icon-dry'],
-      [{ blockScripts: true, season: 'autumn' as SeasonId }, 'season-toggle-icon-autumn'],
-      [{ blockScripts: true, zone: 'UTC' as Zone }, 'season-toggle-icon-none'],
-    ] as const) {
-      const page = await visit({ ...options, time: '10:00:00' });
-      await goto(page, '/');
-      await expect(seasonButton(page)).toBeDisabled();
-      await expect(seasonButton(page)).toHaveAccessibleName('Season: Auto');
-      const state = await seasonButton(page).evaluate((node) => {
-        const svgs = Array.from(node.querySelectorAll('svg'));
-        const visible = svgs.filter((svg) => getComputedStyle(svg).display !== 'none');
-        const badge = node.querySelector('.season-toggle-badge');
-        return {
-          count: svgs.length,
-          hidden: svgs.every((svg) => svg.getAttribute('aria-hidden') === 'true'),
-          visibleCount: visible.length,
-          visibleClass: visible[0]?.getAttribute('class') ?? '',
-          size: visible[0] ? [getComputedStyle(visible[0]).width, getComputedStyle(visible[0]).height] : [],
-          badge: badge?.textContent ?? null,
-          animations: document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest?.('.season-toggle')).length,
-          animate: node.getAttribute('data-animate'),
-        };
-      });
-      expect(state).toMatchObject({ count: 7, hidden: true, visibleCount: 1, size: ['20px', '20px'], badge: 'A', animations: 0, animate: null });
-      expect(state.visibleClass).toContain(expectedClass);
-      await page.context().close();
-    }
-  });
-});
-
-test.describe('season menu: icon animation (FR-013 parity)', () => {
-  test('nothing animates on load, reload, stored seasons or client-side navigation', async ({ visit }) => {
-    for (const options of [{}, { season: 'winter' as SeasonId }, { season: 'wet' as SeasonId }]) {
-      const page = await visit({ iconRecorder: true, time: '10:00:00', ...options });
-      await goto(page, '/');
-      await hydrated(page);
-      await settleFrames(page);
-      expect(await seasonIconStarts(page), `load ${JSON.stringify(options)}`).toEqual([]);
-      await page.reload({ waitUntil: 'load' });
-      await hydrated(page);
-      await settleFrames(page);
-      expect(await seasonIconStarts(page), 'reload').toEqual([]);
-      await page.getByRole('link', { name: 'Blog' }).first().click();
-      await expect(page).toHaveURL(/\/blog\/?$/);
-      await hydrated(page);
-      await page.getByRole('link', { name: /Fixture Newest/ }).click();
-      await expect(page).toHaveURL(new RegExp(`${ARTICLE}$`));
-      await hydrated(page);
-      await settleFrames(page);
-      expect(await seasonIconStarts(page), 'client-side navigation (remount)').toEqual([]);
-      expect(await iconStarts(page), 'the theme toggle did not animate either').toEqual([]);
-      await expect(seasonButton(page)).not.toHaveAttribute('data-animate', /.*/);
-      await page.context().close();
-    }
-  });
-
-  test('choosing a different season plays exactly one theme-icon-in on the new svg (under 240 ms, transform and opacity only); choosing the selected row plays none', async ({ visit }) => {
-    // Instant switch: this checks the icon animation alone (hit-testing goes to <html> during a spec 005 reveal).
-    const page = await visit({ iconRecorder: true, time: '10:00:00', zone: 'Europe/Berlin', noViewTransitions: true }); // Berlin January: winter
-    await goto(page, '/');
-    await hydrated(page);
-    const before = await boxes(page);
-    const sequence: Array<[string, string]> = [['Spring', 'Season: Spring'], ['Summer', 'Season: Summer'], ['Winter', 'Season: Auto (currently winter)'], ['Dry season', 'Season: Dry season']];
-    for (let step = 1; step <= sequence.length; step += 1) {
-      await chooseSeason(page, sequence[step - 1][0]);
-      await expect.poll(async () => (await seasonIconStarts(page)).length).toBe(step);
-      await expect.poll(() => iconEnds(page)).toBe(step);
-      await expect(seasonButton(page)).toHaveAccessibleName(sequence[step - 1][1]);
-      await expect(seasonButton(page)).not.toHaveAttribute('data-animate', /.*/);
-      const rest = await seasonButton(page).evaluate((node) => {
-        const svg = node.querySelector('svg')!;
-        const style = getComputedStyle(svg);
-        return { count: node.querySelectorAll('svg').length, opacity: style.opacity, transform: style.transform, animations: svg.getAnimations().length };
-      });
-      expect(rest).toEqual({ count: 1, opacity: '1', transform: 'none', animations: 0 });
-    }
-    const starts = await seasonIconStarts(page);
-    for (const start of starts) {
-      expect(start).toMatchObject({ target: 'svg', svgCount: 1, running: 1, properties: ['opacity', 'transform'], fill: 'none', dataAnimate: 'true', disabled: false, hittable: true });
-      expect(start.duration).toBeGreaterThan(0);
-      expect(start.duration).toBeLessThanOrEqual(240);
-      expect(start.headerHeight).toBe(before.header[3]);
-    }
-    // Choosing the row that is already selected is not a change: no animation.
-    await chooseSeason(page, 'Dry season');
-    await settleFrames(page);
-    expect(await seasonIconStarts(page)).toHaveLength(sequence.length);
-    await expect(seasonButton(page)).not.toHaveAttribute('data-animate', /.*/);
-    expect(await iconStarts(page), 'the theme toggle is untouched').toEqual([]);
-    expect(await maxRunning(page)).toBeLessThanOrEqual(1);
-    expect(await boxes(page)).toEqual(before);
-  });
-
-  test('the menu itself never animates or transitions (panel and rows)', async ({ visit }) => {
-    const page = await visit({ iconRecorder: true });
-    await goto(page, '/');
-    await hydrated(page);
-    await seasonButton(page).click();
-    await expect(seasonMenu(page)).toBeVisible();
-    const facts = await seasonMenu(page).evaluate((menu) => {
-      const durations = (value: string) => value.split(',').map((part) => parseFloat(part));
-      return Array.from([menu, ...Array.from(menu.querySelectorAll('li, button, span, svg'))]).map((node) => {
-        const style = getComputedStyle(node);
-        return { transitions: durations(style.transitionDuration), animation: style.animationName, animations: node.getAnimations().length };
-      });
-    });
-    for (const fact of facts) {
-      expect(fact.transitions.every((value) => value === 0)).toBe(true);
-      expect(fact.animation).toBe('none');
-      expect(fact.animations).toBe(0);
-    }
-    expect(await seasonIconStarts(page)).toEqual([]);
-  });
-
-  test('reduced motion never animates yet swaps the icon; another tab animates once on a change', async ({ visit }) => {
-    const reduced = await visit({ iconRecorder: true, reducedMotion: 'reduce', time: '10:00:00', zone: 'Europe/Berlin' });
-    await goto(reduced, '/');
-    await hydrated(reduced);
-    const before = (await seasonIconState(reduced)).shape;
-    await chooseSeason(reduced, 'Spring');
-    await expect(seasonButton(reduced)).toHaveAccessibleName('Season: Spring');
-    expect((await seasonIconState(reduced)).shape, 'the icon still swaps').not.toBe(before);
-    await settleFrames(reduced);
-    expect(await seasonIconStarts(reduced)).toEqual([]);
-    expect(await reduced.evaluate(() => document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest?.('.season-toggle')).length)).toBe(0);
-    await expect(seasonButton(reduced)).not.toHaveAttribute('data-animate', /.*/);
-
-    const a = await visit({ iconRecorder: true, time: '10:00:00', zone: 'Europe/Berlin' });
-    const b = await a.context().newPage();
-    await goto(a, '/');
-    await goto(b, '/blog');
-    await hydrated(a);
-    await hydrated(b);
-    await chooseSeason(a, 'Spring');
-    await expect(seasonButton(b)).toHaveAccessibleName('Season: Spring');
-    await expect.poll(async () => (await seasonIconStarts(b)).length).toBe(1);
-    await expect.poll(() => iconEnds(b)).toBe(1);
-    await settleFrames(b);
-    expect(await seasonIconStarts(b)).toHaveLength(1);
-  });
-});
-
-test.describe('season menu: layout (SC-006, SC-007)', () => {
-  for (const width of [390, 768, 1440]) {
-    for (const theme of ['light', 'dark'] as const) {
-      test(`${theme} at ${width}px: the menu is inside the viewport, right-aligned to its button, above content and the theme label; nothing moves`, async ({ visit }) => {
-        const viewport = { width, height: width === 390 ? 844 : 900 };
-        for (const route of ['/', ARTICLE]) {
-          const page = await visit({ viewport, storage: MODE_STORAGE(theme), time: Date.parse('2026-11-15T10:00:00+08:00') }); // Manila wet season
-          await goto(page, route);
-          await hydrated(page);
-          await expectTheme(page, theme);
-          if (width === 1440 && route === ARTICLE) await page.evaluate(() => window.scrollTo(0, 400));
-          const closed = await boxes(page);
-          // A flashing theme label must not be under the menu.
-          await toggle(page).click();
-          await parkPointer(page);
-          await expect(modeLabel(page)).toBeVisible();
-          await seasonButton(page).click();
-          await expect(seasonMenu(page)).toBeVisible();
-          await expect(modeLabel(page)).toBeHidden();
-          await expect(seasonLabel(page)).toBeHidden();
-          await inside(seasonMenu(page), viewport);
-          await noOverflow(page);
-          const menu = (await seasonMenu(page).boundingBox())!;
-          const button = (await seasonButton(page).boundingBox())!;
-          expect(menu.y, 'the menu opens below the button').toBeGreaterThanOrEqual(button.y + button.height - 0.5);
-          expect(Math.abs(menu.x + menu.width - (button.x + button.width)), 'right edge at the season button').toBeLessThanOrEqual(1);
-          const opened = await boxes(page);
-          expect(opened.header, 'header height').toEqual(closed.header);
-          expect(opened.season).toEqual(closed.season);
-          expect(opened.theme).toEqual(closed.theme);
-          expect(opened.scrollWidth).toBe(closed.scrollWidth);
-          const rows = await seasonMenu(page).getByRole('menuitemradio').all();
-          expect(rows).toHaveLength(6);
-          for (const row of rows) {
-            await expect(row).toBeVisible();
-            await inside(row, viewport);
-            const topmost = await row.evaluate((node) => {
-              const rect = node.getBoundingClientRect();
-              const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-              return !!hit && node.contains(hit);
-            });
-            expect(topmost, 'row must be the topmost element at its centre').toBe(true);
-          }
-          await expect(seasonButton(page)).toBeEnabled();
-          await expect(toggle(page)).toBeEnabled();
-          await page.keyboard.press('Escape');
-          await expect(seasonMenu(page)).toHaveCount(0);
-          await page.context().close();
-        }
-      });
-    }
-  }
-
-  test('the widest rows (Wet season with the Automatic tag) fit the menu without clipping or overflow at 390px', async ({ visit }) => {
-    const viewport = { width: 390, height: 844 };
-    const page = await visit({ viewport, time: Date.parse('2026-11-15T10:00:00+08:00') }); // wet is the detected season
-    await goto(page, '/');
-    await hydrated(page);
-    await seasonButton(page).click();
-    const fits = await seasonMenu(page).evaluate((menu) =>
-      Array.from(menu.querySelectorAll('button')).map((row) => ({ clipped: row.scrollWidth > row.clientWidth + 1, menuClips: row.getBoundingClientRect().right > menu.getBoundingClientRect().right + 0.5 })),
-    );
-    for (const fit of fits) expect(fit).toEqual({ clipped: false, menuClips: false });
-    await expect(menuLikeRow(page, 'Wet season').locator('.season-tag')).toBeVisible();
-    await noOverflow(page);
-  });
-});
-
-/** Row lookup used by the menu-design tests. */
-function menuLikeRow(page: Page, label: string) {
-  return seasonRow(page, label);
-}
-
-/** In-page colour maths: parse rgb()/color(srgb) strings and composite a node's own background over its ancestors. */
-const COLOR_HELPERS = `
-  const parse = (value) => {
-    const color = /^color\\(srgb ([\\d.]+) ([\\d.]+) ([\\d.]+)(?: \\/ ([\\d.]+))?\\)$/.exec(value);
-    if (color) return [color[1] * 255, color[2] * 255, color[3] * 255, color[4] === undefined ? 1 : Number(color[4])];
-    const numbers = (value.match(/[\\d.]+/g) || []).map(Number);
-    return [numbers[0], numbers[1], numbers[2], numbers.length > 3 ? numbers[3] : 1];
-  };
-  const over = (top, bottom) => [0, 1, 2].map((i) => top[i] * top[3] + bottom[i] * (1 - top[3])).concat([1]);
-  const effective = (node) => {
-    const chain = [];
-    for (let current = node; current; current = current.parentElement) chain.push(parse(getComputedStyle(current).backgroundColor));
-    let result = [255, 255, 255, 1];
-    for (let i = chain.length - 1; i >= 0; i -= 1) result = over(chain[i], result);
-    return result;
-  };
-  const text = (node, background) => over(parse(getComputedStyle(node).color), background);
-`;
-
-test.describe('season menu: design tokens, flat styling and contrast (FR-019)', () => {
-  test('flat: no border, shadow, gradient or filter on the panel and rows; rounded panel; selected row is an accent pill with on-accent text', async ({ visit }) => {
-    for (const theme of ['light', 'dark'] as const) {
-      const page = await visit({ storage: MODE_STORAGE(theme), time: Date.parse('2026-11-15T10:00:00+08:00') });
-      await goto(page, '/');
-      await hydrated(page);
-      await seasonButton(page).click();
-      await expect(seasonMenu(page)).toBeVisible();
-      const facts = await seasonMenu(page).evaluate((menu) => {
-        const nodes = [menu, ...Array.from(menu.querySelectorAll('li, button.season-option, .season-tag'))];
-        const flat = nodes.map((node) => {
-          const style = getComputedStyle(node);
-          return {
-            tag: node.tagName.toLowerCase() + '.' + node.className,
-            borders: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].map(parseFloat),
-            shadow: style.boxShadow,
-            image: style.backgroundImage,
-            filter: style.filter,
-          };
-        });
-        const probe = (token: string) => {
-          const element = document.createElement('span');
-          element.style.color = `var(${token})`;
-          document.body.appendChild(element);
-          const value = getComputedStyle(element).color;
-          element.remove();
-          return value;
-        };
-        const selected = menu.querySelector('button[aria-checked="true"]') as HTMLElement;
-        const unselected = menu.querySelector('button[aria-checked="false"]') as HTMLElement;
-        const selectedStyle = getComputedStyle(selected);
-        const unselectedStyle = getComputedStyle(unselected);
-        return {
-          flat,
-          menuRadius: parseFloat(getComputedStyle(menu).borderTopLeftRadius),
-          selectedBackground: selectedStyle.backgroundColor,
-          selectedColor: selectedStyle.color,
-          selectedRadius: parseFloat(selectedStyle.borderTopLeftRadius),
-          selectedHeight: selected.getBoundingClientRect().height,
-          unselectedBackground: unselectedStyle.backgroundColor,
-          accent: probe('--accent'),
-          onAccent: probe('--on-accent'),
-          surface: probe('--surface'),
-          menuBackground: getComputedStyle(menu).backgroundColor,
-          fontWeight: unselectedStyle.fontWeight,
-          fontSize: parseFloat(unselectedStyle.fontSize),
-        };
-      });
-      for (const entry of facts.flat) {
-        expect(entry.borders.every((width) => width === 0), `${theme}: ${entry.tag} has no border`).toBe(true);
-        expect(entry.shadow, `${theme}: ${entry.tag} has no box-shadow`).toBe('none');
-        expect(entry.image, `${theme}: ${entry.tag} has no background-image`).toBe('none');
-        expect(entry.filter).toBe('none');
-      }
-      expect(facts.menuRadius, 'the panel is rounded').toBeGreaterThan(0);
-      expect(facts.menuBackground, 'panel uses --surface').toBe(facts.surface);
-      expect(facts.selectedBackground, 'selected pill uses --accent').toBe(facts.accent);
-      expect(facts.selectedColor, 'selected pill text uses --on-accent').toBe(facts.onAccent);
-      expect(facts.selectedRadius, 'selected row is a fully rounded pill').toBeGreaterThanOrEqual(facts.selectedHeight / 2 - 1);
-      expect(facts.fontSize).toBeGreaterThanOrEqual(16);
-      expect(facts.fontSize).toBeLessThanOrEqual(18);
-      expect(Number(facts.fontWeight)).toBeGreaterThanOrEqual(500);
-      await page.context().close();
-    }
-  });
-
-  for (const theme of ['light', 'dark'] as const) {
-    test(`${theme}: AA contrast (at least 4.5:1) for row text, the hovered row, the selected pill, and the Automatic tag on both, in all six seasons`, async ({ visit }) => {
-      const failures: string[] = [];
-      for (const season of SEASON_IDS) {
-        const hour = theme === 'light' ? '10:00:00' : '22:00:00';
-        // Berlin January: winter is detected, so the tag sits on the winter row; the chosen season selects another row
-        // (and for winter itself, Auto selects the tagged row, which covers the tag on the selected pill).
-        const page = await visit({ zone: 'Europe/Berlin', time: instant(hour, 'Europe/Berlin'), storage: MODE_STORAGE(theme), season });
-        await goto(page, '/');
-        await hydrated(page);
-        await expectTheme(page, theme);
-        await expect(html(page)).toHaveAttribute('data-season', season);
-        await seasonButton(page).click();
-        await expect(seasonMenu(page)).toBeVisible();
-        await parkPointer(page);
-        const measure = () =>
-          page.evaluate(`(() => {
-            ${COLOR_HELPERS}
-            const menu = document.querySelector('ul.season-menu');
-            const rows = Array.from(menu.querySelectorAll('button.season-option'));
-            const out = [];
-            for (const row of rows) {
-              const background = effective(row);
-              const checked = row.getAttribute('aria-checked') === 'true';
-              const label = row.querySelector('span');
-              out.push({ part: (checked ? 'selected' : 'row') + ' text', name: row.getAttribute('aria-label') || label.textContent, fg: text(label, background), bg: background });
-              const tag = row.querySelector('.season-tag');
-              if (tag) out.push({ part: 'tag on ' + (checked ? 'selected pill' : 'unselected row'), name: row.getAttribute('aria-label'), fg: text(tag, effective(tag)), bg: effective(tag) });
-            }
-            return out;
-          })()`) as Promise<Array<{ part: string; name: string; fg: number[]; bg: number[] }>>;
-        const ratioOf = (fg: number[], bg: number[]) => {
-          const lum = (c: number[]) => {
-            const [r, g, b] = c.slice(0, 3).map((v) => {
-              const x = v / 255;
-              return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-            });
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-          };
-          const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
-          return (hi + 0.05) / (lo + 0.05);
-        };
-        const parts = await measure();
-        const seen = new Set(parts.map((part) => part.part));
-        for (const required of ['selected text', 'row text', 'tag on unselected row']) expect(seen.has(required) || season === 'winter' && required === 'tag on unselected row' ? true : false, `${season}/${theme}: measured "${required}" (${Array.from(seen).join(', ')})`).toBe(true);
-        for (const part of parts) {
-          const ratio = ratioOf(part.fg, part.bg);
-          if (ratio < 4.5) failures.push(`${season}/${theme}: ${part.part} "${part.name}" = ${ratio.toFixed(2)}`);
-        }
-        // The tag on the selected pill: choose the detected row (Automatic) and re-measure; the tag is then on the pill.
-        if (season !== 'winter') {
-          await seasonRow(page, 'Winter').click();
-          await seasonButton(page).click();
-          await parkPointer(page);
-          const again = await measure();
-          expect(again.some((part) => part.part === 'tag on selected pill'), `${season}/${theme}: tag on the selected pill is measured`).toBe(true);
-          for (const part of again) {
-            const ratio = ratioOf(part.fg, part.bg);
-            if (ratio < 4.5) failures.push(`${season}/${theme} (Automatic chosen): ${part.part} "${part.name}" = ${ratio.toFixed(2)}`);
-          }
-        }
-        // Hovered row (hover-capable pointer): its tint must keep the text AA.
-        const target = seasonMenu(page).getByRole('menuitemradio').nth(0);
-        await target.hover();
-        const hover = (await page.evaluate(`(() => {
-          ${COLOR_HELPERS}
-          const rows = Array.from(document.querySelectorAll('ul.season-menu button.season-option'));
-          const row = rows.find((candidate) => candidate.matches(':hover'));
-          if (!row) return null;
-          const background = effective(row);
-          return { name: row.getAttribute('aria-label') || row.textContent, checked: row.getAttribute('aria-checked'), fg: text(row.querySelector('span'), background), bg: background, tag: row.querySelector('.season-tag') ? { fg: text(row.querySelector('.season-tag'), effective(row.querySelector('.season-tag'))), bg: effective(row.querySelector('.season-tag')) } : null };
-        })()`)) as { name: string; checked: string; fg: number[]; bg: number[]; tag: { fg: number[]; bg: number[] } | null } | null;
-        expect(hover, `${season}/${theme}: a hovered row exists`).not.toBeNull();
-        const hoverRatio = ratioOf(hover!.fg, hover!.bg);
-        if (hoverRatio < 4.5) failures.push(`${season}/${theme}: hovered row "${hover!.name}" = ${hoverRatio.toFixed(2)}`);
-        if (hover!.tag) {
-          const tagRatio = ratioOf(hover!.tag.fg, hover!.tag.bg);
-          if (tagRatio < 4.5) failures.push(`${season}/${theme}: tag on hovered row = ${tagRatio.toFixed(2)}`);
-        }
-        await page.context().close();
-      }
-      expect(failures).toEqual([]);
-    });
-  }
-
-  test('the hovered row is visibly different from a resting row (a tint), without moving anything', async ({ visit }) => {
-    const page = await visit();
-    await goto(page, '/');
-    await hydrated(page);
-    await seasonButton(page).click();
-    await parkPointer(page);
-    const rest = await seasonRow(page, 'Spring').evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, box: node.getBoundingClientRect().toJSON() }));
-    await seasonRow(page, 'Spring').hover();
-    const hover = await seasonRow(page, 'Spring').evaluate((node) => ({ background: getComputedStyle(node).backgroundColor, box: node.getBoundingClientRect().toJSON() }));
-    expect(hover.background).not.toBe(rest.background);
-    expect(hover.box).toEqual(rest.box);
-  });
-});
-
-test.describe('season menu button: badge contrast (FR-017)', () => {
-  for (const theme of ['light', 'dark'] as const) {
-    test(`${theme}: the season badge is at least 4.5:1 at rest, on hover and with the menu open, and the label fill/text too, in all six seasons`, async ({ visit }) => {
-      const failures: string[] = [];
-      for (const season of SEASON_IDS) {
-        // Auto badge: the zone and date detect the season under test.
-        const detected: Record<SeasonId, [Zone, string]> = {
-          spring: ['Europe/Berlin', '2026-04-15'],
-          summer: ['Europe/Berlin', '2026-07-15'],
-          autumn: ['Europe/Berlin', '2026-10-15'],
-          winter: ['Europe/Berlin', '2026-01-15'],
-          wet: ['Asia/Manila', '2026-08-15'],
-          dry: ['Asia/Manila', '2026-02-15'],
-        };
-        const [zone, date] = detected[season];
-        const hour = theme === 'light' ? '10:00:00' : '22:00:00';
-        const page = await visit({ zone, time: Date.parse(`${date}T${hour}${OFFSETS[zone]}`), storage: MODE_STORAGE(theme) });
-        await goto(page, '/');
-        await hydrated(page);
-        await expectTheme(page, theme);
-        await expect(html(page)).toHaveAttribute('data-season', season);
-        const badge = page.locator('.season-toggle .season-toggle-badge');
-        await expect(badge).toHaveCount(1);
-        const read = (locator: Locator) =>
-          locator.evaluate((node) => {
-            const computed = getComputedStyle(node);
-            return { color: computed.color, background: computed.backgroundColor, boxShadow: computed.boxShadow, backgroundImage: computed.backgroundImage };
-          });
-        const rest = await read(badge);
-        await seasonButton(page).hover();
-        await expect.poll(async () => (await read(badge)).color !== rest.color, { message: `${season}/${theme}: hover restyles the badge` }).toBe(true);
-        const hover = await read(badge);
-        const label = await read(seasonLabel(page));
-        await seasonButton(page).click(); // the button is accent-filled while the menu is open
-        await parkPointer(page);
-        const open = await read(badge);
-        await page.keyboard.press('Escape');
-        for (const [state, style] of [['badge rest', rest], ['badge hover', hover], ['badge, menu open', open], ['label', label]] as const) {
-          expect(style.background, `${season}/${theme}/${state}: opaque background`).toMatch(/^rgb\(/);
-          expect(style.color, `${season}/${theme}/${state}: opaque text`).toMatch(/^rgb\(/);
-          expect(style.boxShadow).toBe('none');
-          expect(style.backgroundImage).toBe('none');
-          const ratio = contrast(style.color, style.background);
-          if (ratio < 4.5) failures.push(`${season}/${theme}/${state}: ${style.color} on ${style.background} = ${ratio.toFixed(2)}`);
-        }
-        expect(`${hover.color}|${hover.background}`, `${season}/${theme}: hover inverts the badge`).toBe(`${rest.background}|${rest.color}`);
-        await page.context().close();
-      }
-      expect(failures).toEqual([]);
     });
   }
 });

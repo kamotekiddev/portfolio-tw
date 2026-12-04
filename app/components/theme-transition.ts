@@ -1,7 +1,7 @@
 import { flushSync } from "react-dom";
 
 /**
- * Circle-reveal for visitor-started theme and season changes (specs/005-theme-transition).
+ * Circle-reveal for visitor-started theme changes (specs/005-theme-transition).
  * Only activation handlers call this; automatic changes (mount, Auto sync, other tabs)
  * keep applying instantly.
  */
@@ -75,7 +75,7 @@ function onClick(event: MouseEvent) {
       if (!hit || hit === document.documentElement || hit === document.body) return;
       const target = hit.closest(INTERACTIVE) ?? hit;
       // Focus first, as a real press does on pointerdown, so handlers that move focus
-      // (the season menu returning focus to its trigger) keep the last word.
+      // keep the last word.
       if (target instanceof HTMLElement && target.matches(INTERACTIVE)) {
          target.focus({ preventScroll: true });
       }

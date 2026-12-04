@@ -33,132 +33,6 @@
    --contact: #223a2e;
 }
 
-/*
- * Seasonal palettes (specs/003-seasonal-theme). The init script sets
- * data-season on <html>; without it the emerald tokens above apply unchanged.
- * Each season except spring also tints the neutrals (ground, surface, ink,
- * muted) toward its hue, so the whole page belongs to the season, not just
- * accents. Spring declares no neutrals and inherits the emerald originals.
- * Neutrals stay restrained: grounds near charcoal (dark) or near white
- * (light); grounds and surfaces at or below 15% HSL saturation. Type and image
- * backing stay fixed.
- * Light blocks are (0,1,0) and dark blocks (0,2,0), so dark always wins in dark
- * mode; every light block's tokens are therefore re-declared in its dark block.
- * Every pair below is checked for WCAG AA (4.5:1) in both themes.
- */
-[data-season="spring"] {
-   --accent: #086d4e;
-   --accent-hover: #06563e;
-   --on-accent: #ffffff;
-   --contact: #dce9e0;
-}
-.dark[data-season="spring"] {
-   --accent: #64dba3;
-   --accent-hover: #8ae8bb;
-   --on-accent: #102319;
-   --contact: #223a2e;
-}
-[data-season="summer"] {
-   --ground: #f6f5f3;
-   --surface: #eeece8;
-   --ink: #252118;
-   --muted: #666052;
-   --accent: #8a5c00;
-   --accent-hover: #6b4700;
-   --on-accent: #ffffff;
-   --contact: #f0e6c8;
-}
-.dark[data-season="summer"] {
-   --ground: #1a1814;
-   --surface: #26231c;
-   --ink: #f0eee9;
-   --muted: #bcb8ae;
-   --accent: #eec35a;
-   --accent-hover: #f5d68b;
-   --on-accent: #2a1f05;
-   --contact: #383119;
-}
-[data-season="autumn"] {
-   --ground: #f6f4f3;
-   --surface: #eeeae8;
-   --ink: #261d18;
-   --muted: #655952;
-   --accent: #a8420a;
-   --accent-hover: #863407;
-   --on-accent: #ffffff;
-   --contact: #f5e2d5;
-}
-.dark[data-season="autumn"] {
-   --ground: #1a1614;
-   --surface: #25201d;
-   --ink: #f0ecea;
-   --muted: #bcb3ae;
-   --accent: #f6955a;
-   --accent-hover: #f9b387;
-   --on-accent: #2c1406;
-   --contact: #3f2a1e;
-}
-[data-season="winter"] {
-   --ground: #f3f5f6;
-   --surface: #e8ebed;
-   --ink: #182026;
-   --muted: #525d65;
-   --accent: #1c5e8c;
-   --accent-hover: #15496e;
-   --on-accent: #ffffff;
-   --contact: #d9e6ef;
-}
-.dark[data-season="winter"] {
-   --ground: #14181b;
-   --surface: #1d2226;
-   --ink: #e9edf0;
-   --muted: #aeb6bc;
-   --accent: #8ccbf2;
-   --accent-hover: #b2ddf7;
-   --on-accent: #0c1e2b;
-   --contact: #21333f;
-}
-[data-season="wet"] {
-   --ground: #f0f3f4;
-   --surface: #e8edee;
-   --ink: #182325;
-   --muted: #536265;
-   --accent: #095e71;
-   --accent-hover: #074b5a;
-   --on-accent: #ffffff;
-   --contact: #d6e6ea;
-}
-.dark[data-season="wet"] {
-   --ground: #111a1d;
-   --surface: #192327;
-   --ink: #eaeff0;
-   --muted: #afb9bb;
-   --accent: #5fd0d8;
-   --accent-hover: #8ce0e5;
-   --on-accent: #0a2224;
-   --contact: #1e3739;
-}
-[data-season="dry"] {
-   --ground: #f6f3f3;
-   --surface: #eee9e8;
-   --ink: #251918;
-   --muted: #675351;
-   --accent: #9c4650;
-   --accent-hover: #7c363f;
-   --on-accent: #ffffff;
-   --contact: #efdcdc;
-}
-.dark[data-season="dry"] {
-   --ground: #1a1514;
-   --surface: #261e1d;
-   --ink: #f0eae9;
-   --muted: #bcafae;
-   --accent: #e4a39f;
-   --accent-hover: #eebfbc;
-   --on-accent: #2a1414;
-   --contact: #3c2b2a;
-}
-
 * {
    box-sizing: border-box;
 }
@@ -288,7 +162,7 @@ img {
 }
 /* Current nav item (specs/006-active-nav-highlight): accent colour plus the hover
    underline kept visible. Colour only, so size, weight and position never change.
-   Accent on --ground is at least 5.3:1 in every theme and season. */
+   Accent on --ground is at least 5.3:1 in both themes. */
 .main-nav a[aria-current] {
    color: var(--accent);
    text-decoration-color: currentColor;
@@ -306,8 +180,7 @@ img {
       transition: none;
    }
 }
-.theme-toggle,
-.season-toggle {
+.theme-toggle {
    display: grid;
    place-items: center;
    flex: 0 0 44px;
@@ -321,19 +194,16 @@ img {
       transform 160ms var(--ease-out),
       background-color 180ms ease;
 }
-.theme-toggle svg,
-.season-toggle svg {
+.theme-toggle svg {
    width: 20px;
    height: 20px;
 }
-.theme-toggle:active,
-.season-toggle:active {
+.theme-toggle:active {
    transform: scale(0.94);
 }
 /* The icon shows the current theme. Before hydration both icons are rendered and the
    <html> class picks one (dark, the no-JS default, shows the moon). */
-.theme-toggle,
-.season-toggle {
+.theme-toggle {
    position: relative;
 }
 .theme-toggle .theme-toggle-icon-light,
@@ -343,25 +213,10 @@ img {
 .light .theme-toggle .theme-toggle-icon-light {
    display: block;
 }
-/* The season button shows the applied season's icon. Before hydration every icon is
-   rendered and html[data-season] picks one (the compass when absent, as without JS). */
-.season-toggle .season-toggle-icon {
-   display: none;
-}
-:root:not([data-season]) .season-toggle .season-toggle-icon-none,
-[data-season="spring"] .season-toggle .season-toggle-icon-spring,
-[data-season="summer"] .season-toggle .season-toggle-icon-summer,
-[data-season="autumn"] .season-toggle .season-toggle-icon-autumn,
-[data-season="winter"] .season-toggle .season-toggle-icon-winter,
-[data-season="wet"] .season-toggle .season-toggle-icon-wet,
-[data-season="dry"] .season-toggle .season-toggle-icon-dry {
-   display: block;
-}
-/* Auto badges (theme FR-005, season FR-017): a small flat "A" on the circle's
+/* Auto badges (theme FR-005): a small flat "A" on the circle's
    bottom-right edge, inside the button's 44px box so it cannot overflow. Colours invert
    on the accent hover fill. */
-.theme-toggle-badge,
-.season-toggle-badge {
+.theme-toggle-badge {
    position: absolute;
    right: 1px;
    bottom: 1px;
@@ -379,7 +234,7 @@ img {
    letter-spacing: 0;
    pointer-events: none;
 }
-/* Icon animation (FR-013, season FR-018): the incoming mode icon turns and scales in.
+/* Icon animation (FR-013): the incoming mode icon turns and scales in.
    data-animate is set only for a mode change after mount and cleared on animationend
    (400 ms fallback). No fill mode, so the resting state is always the plain icon. */
 @keyframes theme-icon-in {
@@ -393,35 +248,23 @@ img {
    }
 }
 @media (prefers-reduced-motion: no-preference) {
-   .theme-toggle[data-animate="true"] svg,
-   .season-toggle[data-animate="true"] svg {
+   .theme-toggle[data-animate="true"] svg {
       animation: theme-icon-in 220ms var(--ease-out);
    }
-}
-/* The season button is accent-filled while its menu is open; the badge inverts. */
-.season-toggle[aria-expanded="true"] {
-   background: var(--accent);
-   color: var(--on-accent);
-}
-.season-toggle[aria-expanded="true"] .season-toggle-badge {
-   background: var(--on-accent);
-   color: var(--accent);
 }
 .header-controls {
    display: flex;
    align-items: center;
    gap: 8px;
 }
-/* Mode labels (theme FR-012, season FR-018): decorative, shown on hover, keyboard focus,
+/* Mode labels (theme FR-012): decorative, shown on hover, keyboard focus,
    and briefly after each activation. Absolutely positioned under their own button and
    right-aligned to it, so they never move the header or leave the viewport. */
-.theme-toggle-wrap,
-.season-toggle-wrap {
+.theme-toggle-wrap {
    position: relative;
    display: flex;
 }
-.theme-toggle-label,
-.season-toggle-label {
+.theme-toggle-label {
    position: absolute;
    top: calc(100% + 10px);
    right: 0;
@@ -441,95 +284,8 @@ img {
    pointer-events: none;
 }
 .theme-toggle:focus-visible + .theme-toggle-label,
-.theme-toggle-label[data-visible="true"],
-.season-toggle:focus-visible + .season-toggle-label,
-.season-toggle-label[data-visible="true"] {
+.theme-toggle-label[data-visible="true"] {
    display: block;
-}
-/* No label alongside the open season menu (the header's two labels included). */
-.header-controls .season-toggle-wrap:has(.season-toggle[aria-expanded="true"]) .season-toggle-label,
-.header-controls:has(.season-toggle[aria-expanded="true"]) .theme-toggle-label {
-   display: none;
-}
-/* Season menu (FR-019): a flat rounded panel in the site's tokens and type, no border,
-   shadow or gradient. The selected row is an accent pill like the primary button. Its
-   right edge sits at the season button (left of the theme toggle), so the width is
-   capped by that offset plus the page gutter to stay inside the viewport. */
-.season-menu {
-   position: absolute;
-   top: calc(100% + 10px);
-   right: 0;
-   z-index: 1;
-   width: max-content;
-   min-width: min(260px, calc(100vw - 92px));
-   max-width: calc(100vw - 92px);
-   margin: 0;
-   padding: 8px;
-   list-style: none;
-   background: var(--surface);
-   color: var(--ink);
-   border-radius: 28px;
-}
-.season-menu li {
-   display: block;
-}
-.season-option {
-   display: flex;
-   align-items: center;
-   gap: 12px;
-   width: 100%;
-   min-height: 46px;
-   padding: 10px 16px;
-   border: 0;
-   border-radius: 999px;
-   background: transparent;
-   color: inherit;
-   font-size: var(--type-small);
-   font-weight: 500;
-   letter-spacing: -0.025em;
-   line-height: 1.2;
-   text-align: left;
-   white-space: nowrap;
-}
-.season-option svg {
-   flex: 0 0 20px;
-   width: 20px;
-   height: 20px;
-}
-.season-option:focus-visible {
-   background: color-mix(in srgb, var(--ink) 8%, transparent);
-   outline: 3px solid var(--accent);
-   outline-offset: 2px;
-}
-.season-option[aria-checked="true"] {
-   background: var(--accent);
-   color: var(--on-accent);
-   font-weight: 600;
-}
-/* "Automatic" tag on the detected season's row: a small filled chip (no border). On the
-   selected accent pill it inverts like the button's "A" badge. */
-.season-tag {
-   margin-left: auto;
-   padding: 4px 10px;
-   border-radius: 999px;
-   background: color-mix(in srgb, var(--ink) 10%, transparent);
-   color: var(--ink);
-   font-size: 13px;
-   font-weight: 600;
-   letter-spacing: -0.01em;
-   line-height: 1.2;
-}
-.season-option[aria-checked="true"] .season-tag {
-   background: var(--on-accent);
-   color: var(--accent);
-}
-.season-option > span:first-of-type {
-   margin-right: 20px;
-}
-/* One header label at a time: hovering or focusing one control hides the other's. */
-.header-controls:has(.season-toggle:focus-visible) .theme-toggle-label,
-.header-controls:has(.theme-toggle:focus-visible) .season-toggle-label {
-   display: none;
 }
 .hero {
    padding-top: 72px;
@@ -770,8 +526,7 @@ details[open] .disclosure-symbol::after {
 }
 /* The surface band is painted by ::before at z-index -2 in the root stacking
    context (the section stays z-index auto, so it creates no context of its
-   own). That keeps the band below the seasonal ambient layer (-1), so particles
-   drift across this section too, while the content stays above both. */
+   own). That keeps the band above the home sky layer (-3) and below the content. */
 .experience-section {
    position: relative;
 }
@@ -880,7 +635,7 @@ details[open] .disclosure-symbol::after {
    font-size: var(--type-small);
    margin: 0;
 }
-/* Band painted below the seasonal ambient layer; see .experience-section. */
+/* Band painted behind the content; see .experience-section. */
 .contact-section {
    position: relative;
 }
@@ -960,27 +715,17 @@ details[open] .disclosure-symbol::after {
    .button:hover {
       background: var(--accent-hover);
    }
-   .theme-toggle:hover,
-   .season-toggle:hover:not(:disabled) {
+   .theme-toggle:hover {
       background: var(--accent);
       color: var(--on-accent);
    }
-   .theme-toggle:hover .theme-toggle-badge,
-   .season-toggle:hover:not(:disabled) .season-toggle-badge {
+   .theme-toggle:hover .theme-toggle-badge {
       background: var(--on-accent);
       color: var(--accent);
    }
    /* Scoped to hover-capable pointers so a sticky touch :hover never shows a stale label. */
-   .theme-toggle:hover + .theme-toggle-label,
-   .season-toggle:hover:not(:disabled) + .season-toggle-label {
+   .theme-toggle:hover + .theme-toggle-label {
       display: block;
-   }
-   .header-controls:has(.season-toggle:hover:not(:disabled)) .theme-toggle-label,
-   .header-controls:has(.theme-toggle:hover) .season-toggle-label {
-      display: none;
-   }
-   .season-option:hover:not([aria-checked="true"]) {
-      background: color-mix(in srgb, var(--ink) 8%, transparent);
    }
    .project-archive summary:hover {
       color: var(--accent);
@@ -1634,8 +1379,7 @@ details[open] .disclosure-symbol::after {
 
 /*
  * Three.js sky behind the home page (specs/008-threejs-background).
- * Fixed at z-index -3 in the root stacking context: below the surface bands (-2) and the
- * seasonal ambient layer (-1). The gradients are the no-JS / no-WebGL sky; the canvas fades
+ * Fixed at z-index -3 in the root stacking context, below the surface bands (-2). The gradients are the no-JS / no-WebGL sky; the canvas fades
  * in over them after its first frame.
  */
 .sky-background {
@@ -1665,329 +1409,28 @@ details[open] .disclosure-symbol::after {
 .sky-background[data-ready] canvas {
    opacity: 1;
 }
-/* The home header lets the sky show through. */
+/* On the home page every background lets the sky show through: the header, the Experience and
+   Contact bands and the project archive panel are translucent versions of their tokens.
+   Translucency is capped so ink, muted and accent text keep at least 4.5:1 over any sky pixel
+   (the sky shaders cap their brightness for this; see specs/008-threejs-background FR-004). */
 #home .site-header {
    background: color-mix(in srgb, var(--ground) 80%, transparent);
    -webkit-backdrop-filter: blur(14px);
    backdrop-filter: blur(14px);
 }
-
-/*
- * Seasonal ambient layer (specs/003-seasonal-theme, FR-011 to FR-013).
- * Decorative, aria-hidden, server-rendered spans animated with transform and
- * opacity only. It sits at z-index -1 in the root stacking context: above the
- * canvas (body's ground colour propagates there) and below every in-flow box,
- * so opaque sections and the sticky header cover it. Group opacity caps the
- * whole layer (0.12 light, 0.22 dark) so overlapping particles never compound;
- * at those caps accent, ink, and muted text over a particle stay at or above 4.5:1.
- */
-.season-ambient {
-   display: none;
-   position: fixed;
-   inset: 0;
-   z-index: -1;
-   overflow: hidden;
-   pointer-events: none;
-   contain: strict;
-   /* Light theme needs a stronger particle to register on a near-white ground. Text directly behind a
-      particle stays at least 3.4:1 (body ink at least 8.9:1); see specs/003-seasonal-theme/quickstart.md. */
-   opacity: 0.3;
-   /* Particle size is the same in both themes (1.5x the base size). */
-   --grow: 1.5;
+#home .experience-section::before {
+   background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
-.dark .season-ambient {
-   opacity: 0.22;
+#home .contact-section::before {
+   background: color-mix(in srgb, var(--contact) 75%, transparent);
 }
-[data-season] .season-ambient {
-   display: block;
-}
-.season-ambient span {
-   position: absolute;
-   top: 0;
-   left: var(--x);
-   display: block;
-   width: calc(6px * var(--s) * var(--grow, 1));
-   height: calc(6px * var(--s) * var(--grow, 1));
-   border-radius: 50%;
-   background: var(--accent);
-   opacity: 0;
-   will-change: transform, opacity;
-   animation-duration: calc(var(--speed, 20s) * var(--d));
-   animation-delay: calc(var(--speed, 20s) * var(--delay) * -1);
-   animation-iteration-count: infinite;
-   animation-timing-function: linear;
-}
-.season-ambient span:nth-child(1) {
-   --x: 4%;
-   --y: 12%;
-   --d: 1.0;
-   --delay: 0.0;
-   --s: 1.0;
-   --sway: 40px;
-}
-.season-ambient span:nth-child(2) {
-   --x: 61%;
-   --y: 38%;
-   --d: 0.85;
-   --delay: 0.55;
-   --s: 0.7;
-   --sway: -30px;
-}
-.season-ambient span:nth-child(3) {
-   --x: 23%;
-   --y: 64%;
-   --d: 1.15;
-   --delay: 0.2;
-   --s: 1.3;
-   --sway: 60px;
-}
-.season-ambient span:nth-child(4) {
-   --x: 88%;
-   --y: 22%;
-   --d: 0.95;
-   --delay: 0.8;
-   --s: 0.85;
-   --sway: -50px;
-}
-.season-ambient span:nth-child(5) {
-   --x: 40%;
-   --y: 80%;
-   --d: 1.1;
-   --delay: 0.35;
-   --s: 1.1;
-   --sway: 20px;
-}
-.season-ambient span:nth-child(6) {
-   --x: 12%;
-   --y: 50%;
-   --d: 0.9;
-   --delay: 0.65;
-   --s: 0.6;
-   --sway: -60px;
-}
-.season-ambient span:nth-child(7) {
-   --x: 75%;
-   --y: 30%;
-   --d: 1.2;
-   --delay: 0.1;
-   --s: 1.2;
-   --sway: 35px;
-}
-.season-ambient span:nth-child(8) {
-   --x: 52%;
-   --y: 70%;
-   --d: 0.8;
-   --delay: 0.9;
-   --s: 0.9;
-   --sway: -25px;
-}
-.season-ambient span:nth-child(9) {
-   --x: 95%;
-   --y: 8%;
-   --d: 1.05;
-   --delay: 0.45;
-   --s: 0.75;
-   --sway: 55px;
-}
-.season-ambient span:nth-child(10) {
-   --x: 31%;
-   --y: 58%;
-   --d: 0.92;
-   --delay: 0.25;
-   --s: 1.25;
-   --sway: -45px;
-}
-.season-ambient span:nth-child(11) {
-   --x: 67%;
-   --y: 44%;
-   --d: 1.12;
-   --delay: 0.7;
-   --s: 0.8;
-   --sway: 25px;
-}
-.season-ambient span:nth-child(12) {
-   --x: 8%;
-   --y: 90%;
-   --d: 0.88;
-   --delay: 0.05;
-   --s: 1.05;
-   --sway: -35px;
-}
-.season-ambient span:nth-child(13) {
-   --x: 47%;
-   --y: 18%;
-   --d: 1.0;
-   --delay: 0.6;
-   --s: 0.65;
-   --sway: 50px;
-}
-.season-ambient span:nth-child(14) {
-   --x: 82%;
-   --y: 76%;
-   --d: 0.83;
-   --delay: 0.3;
-   --s: 1.15;
-   --sway: -20px;
-}
-.season-ambient span:nth-child(15) {
-   --x: 19%;
-   --y: 34%;
-   --d: 1.18;
-   --delay: 0.85;
-   --s: 0.95;
-   --sway: 45px;
-}
-.season-ambient span:nth-child(16) {
-   --x: 57%;
-   --y: 62%;
-   --d: 0.97;
-   --delay: 0.15;
-   --s: 0.7;
-   --sway: -55px;
-}
-.season-ambient span:nth-child(17) {
-   --x: 36%;
-   --y: 26%;
-   --d: 1.08;
-   --delay: 0.5;
-   --s: 1.0;
-   --sway: 30px;
-}
-.season-ambient span:nth-child(18) {
-   --x: 72%;
-   --y: 86%;
-   --d: 0.9;
-   --delay: 0.75;
-   --s: 1.2;
-   --sway: -40px;
-}
-[data-season="spring"] .season-ambient span {
-   --speed: 20s;
-   --spin: 320deg;
-   width: calc(10px * var(--s) * var(--grow, 1));
-   height: calc(7px * var(--s) * var(--grow, 1));
-   border-radius: 80% 0 80% 0;
-   animation-name: season-fall;
-}
-[data-season="summer"] .season-ambient span {
-   --speed: 28s;
-   top: 100%;
-   width: calc(5px * var(--s) * var(--grow, 1));
-   height: calc(5px * var(--s) * var(--grow, 1));
-   animation-name: season-rise;
-   animation-timing-function: ease-in-out;
-}
-[data-season="autumn"] .season-ambient span {
-   --speed: 15s;
-   --spin: 540deg;
-   width: calc(12px * var(--s) * var(--grow, 1));
-   height: calc(8px * var(--s) * var(--grow, 1));
-   border-radius: 0 85% 0 85%;
-   animation-name: season-fall;
-}
-[data-season="winter"] .season-ambient span {
-   --speed: 16s;
-   --spin: 0deg;
-   width: calc(5px * var(--s) * var(--grow, 1));
-   height: calc(5px * var(--s) * var(--grow, 1));
-   animation-name: season-fall;
-}
-[data-season="wet"] .season-ambient span {
-   --speed: 1.6s;
-   left: calc(var(--x) + 12%);
-   width: 1.5px;
-   height: calc(22px * var(--s) * var(--grow, 1));
-   border-radius: 1px;
-   animation-name: season-rain;
-}
-[data-season="dry"] .season-ambient span {
-   --speed: 38s;
-   top: var(--y);
-   left: 0;
-   width: calc(4px * var(--s) * var(--grow, 1));
-   height: calc(4px * var(--s) * var(--grow, 1));
-   animation-name: season-drift;
-   animation-timing-function: ease-in-out;
-}
-@keyframes season-fall {
-   0% {
-      transform: translate3d(0, -8vh, 0) rotate(0deg);
-      opacity: 0;
-   }
-   10%,
-   85% {
-      opacity: 1;
-   }
-   50% {
-      transform: translate3d(calc(var(--sway) * -1), 50vh, 0)
-         rotate(calc(var(--spin) / 2));
-   }
-   100% {
-      transform: translate3d(var(--sway), 108vh, 0) rotate(var(--spin));
-      opacity: 0;
-   }
-}
-@keyframes season-rise {
-   0% {
-      transform: translate3d(0, 0, 0);
-      opacity: 0;
-   }
-   20%,
-   75% {
-      opacity: 1;
-   }
-   50% {
-      transform: translate3d(var(--sway), -55vh, 0);
-   }
-   100% {
-      transform: translate3d(calc(var(--sway) * -1), -108vh, 0);
-      opacity: 0;
-   }
-}
-@keyframes season-rain {
-   0% {
-      transform: translate3d(0, -10vh, 0) rotate(14deg);
-      opacity: 0;
-   }
-   10%,
-   90% {
-      opacity: 1;
-   }
-   100% {
-      transform: translate3d(-28vh, 110vh, 0) rotate(14deg);
-      opacity: 0;
-   }
-}
-@keyframes season-drift {
-   0% {
-      transform: translate3d(-4vw, 0, 0);
-      opacity: 0;
-   }
-   15%,
-   85% {
-      opacity: 1;
-   }
-   50% {
-      transform: translate3d(50vw, var(--sway), 0);
-   }
-   100% {
-      transform: translate3d(104vw, 0, 0);
-      opacity: 0;
-   }
-}
-@media (max-width: 767px) {
-   .season-ambient span:nth-child(n + 11) {
-      display: none;
-   }
-}
-@media (prefers-reduced-motion: reduce) {
-   .season-ambient,
-   [data-season] .season-ambient {
-      display: none;
-   }
+#home .project-archive {
+   background: color-mix(in srgb, var(--surface) 78%, transparent);
+   -webkit-backdrop-filter: blur(8px);
+   backdrop-filter: blur(8px);
 }
 
-/* Circle-reveal theme/season transition (specs/005-theme-transition): replace the default
+/* Circle-reveal theme transition (specs/005-theme-transition): replace the default
    crossfade with the clip-path animation started in app/components/theme-transition.ts. */
 ::view-transition-old(root),
 ::view-transition-new(root) {

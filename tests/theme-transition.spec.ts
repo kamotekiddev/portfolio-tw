@@ -6,24 +6,21 @@ import { blogFixtures, restartFixtureServer } from './blog-fixtures';
  * contracts/theme-transition-contract.md). Written from the spec as an independent oracle: nothing is imported from
  * app/components/theme-transition.ts. The page is instrumented before any app script runs:
  *
- *  - document.startViewTransition is wrapped (pass-through) to record every call, the <html> class and data-season
+ *  - document.startViewTransition is wrapped (pass-through) to record every call, the <html> class
  *    when the update callback was invoked and when it returned (the DOM change must have happened by then), and whether
  *    the transition's `finished` promise settled. Only `finished` is observed, so no rejection of `ready` or
  *    `updateCallbackDone` is silenced: an unhandled rejection in the app still surfaces as a `pageerror`.
  *  - Element.prototype.animate is wrapped (pass-through) to capture animations aimed at a ::view-transition-* pseudo:
  *    pseudoElement, normalised keyframes, duration, easing and the viewport size at that moment.
  *
- * Every context fixes its time zone and clock, as the theme and season suites do, so Auto mode never depends on the
- * machine running the tests (default 2026-01-15 12:00 in Asia/Manila: Auto shows light, the detected season is dry).
+ * Every context fixes its time zone and clock, as the theme suite does, so Auto mode never depends on the
+ * machine running the tests (default 2026-01-15 12:00 in Asia/Manila: Auto shows light).
  */
 
 const ARTICLE = '/blog/fixture-newest';
 type Theme = 'light' | 'dark';
 type Mode = 'auto' | 'light' | 'dark';
 type VTMode = 'record' | 'none' | 'undefined' | 'deleted';
-
-const SEASON_LABELS = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter', wet: 'Wet season', dry: 'Dry season' } as const;
-type SeasonId = keyof typeof SEASON_LABELS;
 
 const ZONE = 'Asia/Manila';
 const OFFSET = '+08:00';
@@ -36,10 +33,8 @@ const REVEAL_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 type VTCall = {
   at: number;
   classAtCall: string;
-  seasonAtCall: string | null;
   callbackRan: boolean;
   classAtReturn: string | null;
-  seasonAtReturn: string | null;
   finished: boolean;
   finishedRejected: boolean;
 };
@@ -122,10 +117,8 @@ const test = base.extend<{ visit: (options?: VisitOptions) => Promise<Page> }>({
               const call: VTCall = {
                 at: performance.now(),
                 classAtCall: root().className,
-                seasonAtCall: root().getAttribute('data-season'),
                 callbackRan: false,
                 classAtReturn: null,
-                seasonAtReturn: null,
                 finished: false,
                 finishedRejected: false,
               };
@@ -137,7 +130,6 @@ const test = base.extend<{ visit: (options?: VisitOptions) => Promise<Page> }>({
                       const result = (callback as () => unknown).apply(this);
                       // Recorded synchronously: the DOM change has to be in place by the time the callback returns.
                       call.classAtReturn = root().className;
-                      call.seasonAtReturn = root().getAttribute('data-season');
                       return result;
                     }
                   : callback;
@@ -220,9 +212,6 @@ test.beforeAll(async ({}, testInfo) => {
 
 const html = (page: Page) => page.locator('html');
 const toggle = (page: Page) => page.getByRole('button', { name: /^Theme: / });
-const seasonButton = (page: Page) => page.getByRole('button', { name: /^Season:/ });
-const seasonMenu = (page: Page) => page.getByRole('menu', { name: 'Season' });
-const seasonRow = (page: Page, label: string) => seasonMenu(page).getByRole('menuitemradio', { name: new RegExp(`^${label}( \\(Automatic\\))?$`) });
 
 const NAMES = { light: 'Theme: Light', dark: 'Theme: Dark', autoLight: 'Theme: Auto (currently light)', autoDark: 'Theme: Auto (currently dark)' } as const;
 const nameFor = (mode: Mode, theme: Theme) => (mode === 'auto' ? (theme === 'light' ? NAMES.autoLight : NAMES.autoDark) : mode === 'light' ? NAMES.light : NAMES.dark);
@@ -242,7 +231,6 @@ const hasTheme = (cls: string | null, theme: Theme) => {
 async function goto(page: Page, url: string) {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await expect(toggle(page)).toBeEnabled(); // disabled until hydration
-  await expect(seasonButton(page)).toBeEnabled();
 }
 
 async function expectTheme(page: Page, theme: Theme) {
@@ -336,7 +324,6 @@ async function expectHittable(page: Page, selector: string) {
 }
 
 const THEME = '.theme-toggle';
-const SEASON = '.season-toggle';
 const MODE_STORAGE = (mode: Mode) => ({ 'theme-mode': mode });
 
 /** Opens a page and returns it with an error collector. */
@@ -418,110 +405,8 @@ test.describe('theme toggle reveals from the toggle (FR-001, FR-003, FR-007)', (
   });
 });
 
-test.describe('season picker reveals from the season trigger (FR-002)', () => {
-  test('choosing a season by mouse: reveal from the trigger centre, data-season set in the callback, end state matches an instant switch', async ({ visit }) => {
-    const { page, errors } = await open(visit);
-    await expect(html(page)).toHaveAttribute('data-season', 'dry');
-    const origin = centre((await seasonButton(page).boundingBox())!);
-    await seasonButton(page).click();
-    await expect(seasonMenu(page)).toBeVisible();
-    expect((await state(page)).calls.length, 'opening the menu does not animate').toBe(0);
-    await seasonRow(page, SEASON_LABELS.winter).click();
-
-    await page.waitForTimeout(200);
-    const mid = await state(page);
-    expect(mid.calls.length).toBe(1);
-    expect(mid.calls[0].finished, 'reveal still running at 200 ms').toBe(false);
-    expect(mid.calls[0].callbackRan).toBe(true);
-    expect(mid.calls[0].seasonAtCall).toBe('dry');
-    expect(mid.calls[0].seasonAtReturn, 'data-season when the callback returned').toBe('winter');
-    expect(await stored(page, 'season')).toBe('winter');
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Winter');
-    await expect(seasonButton(page)).toBeFocused();
-
-    await settled(page);
-    const done = await state(page);
-    expect(done.calls.length).toBe(1);
-    expect(done.calls[0].finishedRejected).toBe(false);
-    expect(done.anims.length).toBe(1);
-    expectReveal(done.anims[0], origin, 'season mouse');
-    await expect(html(page)).toHaveAttribute('data-season', 'winter');
-    await expect(seasonMenu(page)).toHaveCount(0);
-    await expectTheme(page, 'light'); // the theme is untouched
-    await expectHittable(page, SEASON);
-    expect(errors).toEqual([]);
-  });
-
-  test('choosing a season by keyboard: same origin, focus returns to the trigger', async ({ visit }) => {
-    const { page, errors } = await open(visit);
-    const origin = centre((await seasonButton(page).boundingBox())!);
-    await seasonButton(page).focus();
-    await page.keyboard.press('ArrowDown'); // opens the menu with focus on the checked row (the detected dry season)
-    await expect(seasonMenu(page)).toBeVisible();
-    await page.keyboard.press('Home'); // first row: Spring
-    await page.keyboard.press('Enter');
-
-    await expect(html(page)).toHaveAttribute('data-season', 'spring');
-    await settled(page);
-    const done = await state(page);
-    expect(done.calls.length).toBe(1);
-    expect(done.calls[0].seasonAtReturn).toBe('spring');
-    expectReveal(done.anims[0], origin, 'season keyboard');
-    expect(await stored(page, 'season')).toBe('spring');
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Spring');
-    await expect(seasonButton(page)).toBeFocused();
-    expect(errors).toEqual([]);
-  });
-
-  test('choosing the season already shown does not start a transition (manual choice)', async ({ visit }) => {
-    const { page, errors } = await open(visit, { storage: { season: 'winter' } });
-    await expect(html(page)).toHaveAttribute('data-season', 'winter');
-    await seasonButton(page).click();
-    await seasonRow(page, SEASON_LABELS.winter).click();
-    await expect(seasonMenu(page)).toHaveCount(0);
-    await expect(seasonButton(page)).toBeFocused();
-    await page.waitForTimeout(150);
-    const done = await state(page);
-    expect(done.calls.length).toBe(0);
-    expect(done.anims.length).toBe(0);
-    await expect(html(page)).toHaveAttribute('data-season', 'winter');
-    expect(await stored(page, 'season')).toBe('winter');
-    expect(errors).toEqual([]);
-  });
-
-  test('choosing the automatically detected season while on Auto does not start a transition', async ({ visit }) => {
-    const { page, errors } = await open(visit);
-    await expect(html(page)).toHaveAttribute('data-season', 'dry');
-    await seasonButton(page).click();
-    await seasonRow(page, SEASON_LABELS.dry).click();
-    await expect(seasonMenu(page)).toHaveCount(0);
-    await page.waitForTimeout(150);
-    const done = await state(page);
-    expect(done.calls.length).toBe(0);
-    expect(done.anims.length).toBe(0);
-    await expect(html(page)).toHaveAttribute('data-season', 'dry');
-    expect(errors).toEqual([]);
-  });
-
-  test('every season change in a row reveals from the trigger and ends on the last choice', async ({ visit }) => {
-    const { page, errors } = await open(visit);
-    const origin = centre((await seasonButton(page).boundingBox())!);
-    for (const season of ['spring', 'summer', 'autumn'] as const) {
-      await seasonButton(page).click();
-      await seasonRow(page, SEASON_LABELS[season]).click();
-      await settled(page);
-      await expect(html(page)).toHaveAttribute('data-season', season);
-    }
-    const done = await state(page);
-    expect(done.calls.length).toBe(3);
-    done.anims.forEach((anim, index) => expectReveal(anim, origin, `season change ${index + 1}`));
-    expect(done.anims.length).toBe(3);
-    expect(errors).toEqual([]);
-  });
-});
-
 test.describe('no animation without motion or support (FR-005, SC-003)', () => {
-  test('prefers-reduced-motion: reduce switches theme and season instantly without startViewTransition', async ({ visit }) => {
+  test('prefers-reduced-motion: reduce switches the theme instantly without startViewTransition', async ({ visit }) => {
     const { page, errors } = await open(visit, { reducedMotion: 'reduce' });
     // The theme class lands in the frame of the press: read after one animation frame, not after a settle wait.
     const result = await page.evaluate(async () => {
@@ -533,9 +418,6 @@ test.describe('no animation without motion or support (FR-005, SC-003)', () => {
     expect(result.mode).toBe('dark');
     await expect(toggle(page)).toHaveAccessibleName(NAMES.dark);
 
-    await seasonButton(page).click();
-    await seasonRow(page, SEASON_LABELS.autumn).click();
-    await expect(html(page)).toHaveAttribute('data-season', 'autumn');
     await toggle(page).focus();
     await page.keyboard.press('Enter');
     await expectTheme(page, 'light');
@@ -548,7 +430,7 @@ test.describe('no animation without motion or support (FR-005, SC-003)', () => {
   });
 
   for (const vt of ['undefined', 'deleted'] as const) {
-    test(`document.startViewTransition ${vt === 'undefined' ? 'set to undefined' : 'removed'}: instant switch for theme and season, no errors`, async ({ visit }) => {
+    test(`document.startViewTransition ${vt === 'undefined' ? 'set to undefined' : 'removed'}: instant theme switch, no errors`, async ({ visit }) => {
       const { page, errors } = await open(visit, { vt });
       expect(await page.evaluate(() => typeof (document as unknown as { startViewTransition?: unknown }).startViewTransition)).toBe('undefined');
 
@@ -557,11 +439,6 @@ test.describe('no animation without motion or support (FR-005, SC-003)', () => {
       await expect(toggle(page)).toHaveAccessibleName(NAMES.dark);
       expect(await stored(page, 'theme-mode')).toBe('dark');
       await expect(toggle(page)).toBeFocused();
-
-      await seasonButton(page).click();
-      await seasonRow(page, SEASON_LABELS.wet).click();
-      await expect(html(page)).toHaveAttribute('data-season', 'wet');
-      expect(await stored(page, 'season')).toBe('wet');
 
       await toggle(page).focus();
       await page.keyboard.press('Enter');
@@ -580,9 +457,8 @@ test.describe('automatic changes never animate (FR-004, SC-001)', () => {
   };
 
   test('first load and hydration, with stored manual choices, are instant', async ({ visit }) => {
-    const { page, errors } = await open(visit, { storage: { ...MODE_STORAGE('dark'), season: 'summer' } });
+    const { page, errors } = await open(visit, { storage: { ...MODE_STORAGE('dark') } });
     await expectTheme(page, 'dark');
-    await expect(html(page)).toHaveAttribute('data-season', 'summer');
     await page.waitForTimeout(700); // longer than a whole reveal
     await expectQuiet(page, 'load');
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -625,7 +501,7 @@ test.describe('automatic changes never animate (FR-004, SC-001)', () => {
     expect(errors).toEqual([]);
   });
 
-  test("another tab's theme and season change are applied here instantly", async ({ visit }) => {
+  test("another tab's theme change is applied here instantly", async ({ visit }) => {
     const { page: first, errors } = await open(visit);
     const second = await first.context().newPage();
     const secondErrors = watchErrors(second);
@@ -633,12 +509,9 @@ test.describe('automatic changes never animate (FR-004, SC-001)', () => {
     await second.bringToFront();
 
     await toggle(second).click();
-    await seasonButton(second).click();
-    await seasonRow(second, SEASON_LABELS.winter).click();
-    await expect.poll(() => second.evaluate(() => (window as unknown as VTWindow).__vt!.calls.length), 'the acting tab does reveal').toBe(2);
+    await expect.poll(() => second.evaluate(() => (window as unknown as VTWindow).__vt!.calls.length), 'the acting tab does reveal').toBe(1);
 
     await expectTheme(first, 'dark');
-    await expect(first.locator('html')).toHaveAttribute('data-season', 'winter');
     await expect(toggle(first)).toHaveAccessibleName(NAMES.dark);
     await first.waitForTimeout(700);
     await expectQuiet(first, 'receiving tab');
@@ -773,24 +646,6 @@ test.describe('rapid and combined presses (FR-006, SC-004)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('theme and season changed back to back both land, and neither reveal leaves the page stuck', async ({ visit }) => {
-    const { page, errors } = await open(visit);
-    await toggle(page).click();
-    await seasonButton(page).click();
-    await seasonRow(page, SEASON_LABELS.winter).click();
-    await settled(page);
-    await expectTheme(page, 'dark');
-    await expect(html(page)).toHaveAttribute('data-season', 'winter');
-    expect(await stored(page, 'theme-mode')).toBe('dark');
-    expect(await stored(page, 'season')).toBe('winter');
-    await expect(toggle(page)).toHaveAccessibleName(NAMES.dark);
-    await expect(seasonButton(page)).toHaveAccessibleName('Season: Winter');
-    await expectHittable(page, THEME);
-    await expectHittable(page, SEASON);
-    const done = await state(page);
-    expect(done.calls.length).toBe(2);
-    expect(errors).toEqual([]);
-  });
 });
 
 test.describe('viewport coverage (FR-008, SC-002)', () => {
@@ -799,7 +654,7 @@ test.describe('viewport coverage (FR-008, SC-002)', () => {
     [768, 1024],
     [1440, 900],
   ] as const) {
-    test(`${width}px: both reveals cover the farthest corner, finish within 600 ms and leave no horizontal overflow`, async ({ visit }) => {
+    test(`${width}px: the reveal covers the farthest corner, finish within 600 ms and leave no horizontal overflow`, async ({ visit }) => {
       const { page, errors } = await open(visit, { viewport: { width, height } });
       await noOverflow(page);
 
@@ -809,20 +664,12 @@ test.describe('viewport coverage (FR-008, SC-002)', () => {
       await noOverflow(page);
       await expectTheme(page, 'dark');
 
-      const seasonOrigin = centre((await seasonButton(page).boundingBox())!);
-      await seasonButton(page).click();
-      await seasonRow(page, SEASON_LABELS.spring).click();
-      await settled(page);
-      await noOverflow(page);
-      await expect(html(page)).toHaveAttribute('data-season', 'spring');
-
       const done = await state(page);
-      expect(done.calls.length).toBe(2);
-      expect(done.anims.length).toBe(2);
+      expect(done.calls.length).toBe(1);
+      expect(done.anims.length).toBe(1);
       expect(done.anims[0].innerWidth).toBe(width);
       expect(done.anims[0].innerHeight).toBe(height);
       expectReveal(done.anims[0], themeOrigin, `${width}px theme`);
-      expectReveal(done.anims[1], seasonOrigin, `${width}px season`);
       expect(errors).toEqual([]);
     });
   }
