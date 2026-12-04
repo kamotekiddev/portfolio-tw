@@ -26,7 +26,8 @@ app/
   components/                   Shared UI: header, footer, logo, Auto/flip theme toggle
                                 (`ThemeToggle.tsx`), season picker, seasonal ambient layer, motion,
                                 circle-reveal theme transition helper (`theme-transition.ts`),
-                                header nav with current-item highlight (`MainNav.tsx`)
+                                header nav with current-item highlight (`MainNav.tsx`),
+                                Three.js home sky (`SkyBackground.tsx`, `sky-scene.ts`)
   context/                      Theme provider wrapper
   data/                         Editable portfolio data, season tables and detection
                                 (`seasons.ts`), time-of-day theme schedule
