@@ -66,9 +66,9 @@ const ICON_ANIMATION_FALLBACK_MS = 400;
 const HEADER_LABEL_EVENT = "header-toggle-label";
 
 /**
- * Visible mode label shown briefly after each activation (FR-012), shared by the theme
- * and season toggles. One timer, restarted per activation, cleared on unmount. Showing
- * one header label hides the other, so only one is ever visible.
+ * Visible mode label shown briefly after each activation (FR-012). One timer, restarted
+ * per activation, cleared on unmount. Showing one header label hides any other, so only
+ * one is ever visible.
  */
 export function useFlashLabel(id: string) {
    const [flash, setFlash] = useState(false);
@@ -101,7 +101,7 @@ export function useFlashLabel(id: string) {
 }
 
 /**
- * Icon animation (FR-013), shared by both toggles: true only for a mode change after
+ * Icon animation (FR-013): true only for a mode change after
  * mount (activation or another tab), never for the first mode this instance renders, so
  * load, hydration and the remount after client-side navigation stay still. Callers key
  * the svg by mode so each change remounts it and restarts the CSS animation cleanly.

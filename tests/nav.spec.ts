@@ -19,8 +19,6 @@ const LINKS = ['Work', 'Experience', 'About', 'Contact', 'Blog'] as const;
 type LinkName = (typeof LINKS)[number];
 const LABEL_OF: Record<SectionId, LinkName> = { work: 'Work', experience: 'Experience', about: 'About', contact: 'Contact' };
 
-const SEASON_IDS = ['spring', 'summer', 'autumn', 'winter', 'wet', 'dry'] as const;
-type SeasonId = (typeof SEASON_IDS)[number];
 type Theme = 'light' | 'dark';
 
 const VIEWPORTS = [
@@ -33,7 +31,6 @@ const NOW = '2026-01-15T12:00:00Z';
 
 type VisitOptions = {
   theme?: Theme;
-  season?: SeasonId;
   viewport?: { width: number; height: number };
   reducedMotion?: 'reduce' | 'no-preference';
   javaScriptEnabled?: boolean;
@@ -55,7 +52,6 @@ const test = base.extend<{ visit: (options?: VisitOptions) => Promise<Page> }>({
       await context.clock.setFixedTime(Date.parse(NOW));
       const seeds: Record<string, string> = {};
       if (options.theme) seeds['theme-mode'] = options.theme;
-      if (options.season) seeds.season = options.season;
       if (Object.keys(seeds).length) {
         await context.addInitScript((entries) => {
           try {
@@ -603,16 +599,15 @@ test.describe('hash, clicks and history (FR-003)', () => {
 
 test.describe('the highlight is visible, AA, and shifts nothing (FR-004, SC-003)', () => {
   for (const theme of ['light', 'dark'] as const) {
-    test(`${theme}: the current link is accent-coloured with a persistent underline and meets 4.5:1 against the header in all six seasons`, async ({ visit }) => {
+    test(`${theme}: the current link is accent-coloured with a persistent underline and meets 4.5:1 against the header`, async ({ visit }) => {
       const failures: string[] = [];
-      for (const season of SEASON_IDS) {
+      {
         for (const [url, name, kind] of [
           ['/blog', 'Blog', 'page'],
           ['/#about', 'About', 'location'],
         ] as const) {
-          const page = await visit({ theme, season });
+          const page = await visit({ theme });
           await goto(page, url);
-          await expect(page.locator('html')).toHaveAttribute('data-season', season);
           await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
           await expectState(page, only(name, kind));
           await scrollSettled(page);
@@ -638,7 +633,7 @@ test.describe('the highlight is visible, AA, and shifts nothing (FR-004, SC-003)
           })();
           const colour = parseColour(facts.color);
           const ratio = contrast(colour, ground);
-          const label = `${season}/${theme} ${url}`;
+          const label = `${theme} ${url}`;
           if (ratio < 4.5) failures.push(`${label}: ${name} contrast ${ratio.toFixed(2)} (< 4.5) colour ${facts.color} on ${facts.header}`);
           const accent = hexToRgba(facts.accent);
           if (colour.slice(0, 3).some((channel, i) => Math.abs(channel - accent[i]) > 1)) failures.push(`${label}: link colour ${facts.color} is not the accent ${facts.accent}`);

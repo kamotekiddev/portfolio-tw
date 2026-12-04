@@ -7,7 +7,7 @@ const projects: Project[] = [
       imageAlt:
          "AyosHub illustrative customer journey prototype showing home service categories and booking flow navigation",
       displaySummary:
-         "AyosHub is a home services marketplace in development, with mobile apps for customers and service professionals, a web administration portal, and an ASP.NET Core backend. Its interactive prototype illustrates the customer booking journey.",
+         "AyosHub pairs mobile apps for customers and service professionals with a web administration portal and an ASP.NET Core backend. Its interactive prototype illustrates the customer booking journey.",
       projectDescription:
          "A home services marketplace in development, with an interactive prototype illustrating the customer booking journey.",
       category: "Full-Stack",
@@ -31,7 +31,7 @@ const projects: Project[] = [
       featuredOrder: 1,
       projectKind: "Produce marketplace · In development",
       displaySummary:
-         "BukidLink combines a mobile app with backend services for authentication, products, inventory, orders, and stores. The project uses PostgreSQL for data storage and RabbitMQ with MassTransit for communication between services.",
+         "BukidLink pairs a React Native mobile app with ASP.NET Core microservices for authentication, products, inventory, orders, and stores. PostgreSQL provides persistence; RabbitMQ and MassTransit carry messages between services.",
       projectDescription:
          "A produce marketplace in development with a React Native mobile app and ASP.NET Core microservices for authentication, product catalog, inventory, orders, and stores. PostgreSQL provides persistence; RabbitMQ and MassTransit support messaging.",
       category: "Full-Stack",
@@ -46,6 +46,15 @@ const projects: Project[] = [
          "RabbitMQ",
          "MassTransit",
       ],
+      architecture: {
+         client: { name: "Mobile app", detail: "Expo · React Native" },
+         servicesLabel: "ASP.NET Core services",
+         services: ["Auth", "Products", "Inventory", "Orders", "Stores"],
+         backing: [
+            { name: "PostgreSQL", detail: "persistence" },
+            { name: "RabbitMQ · MassTransit", detail: "messaging between services" },
+         ],
+      },
       "github-link": "https://github.com/kamotekiddev/BukidlinkServices",
    },
 ];

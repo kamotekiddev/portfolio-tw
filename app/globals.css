@@ -12,13 +12,21 @@
    --ground: #f5f6f3;
    --surface: #e9ede7;
    --ink: #17231f;
-   --muted: #52615a;
+   --muted: #4a5952;
    --accent: #086d4e;
    --accent-hover: #06563e;
    --on-accent: #ffffff;
    --contact: #dce9e0;
    --image-ground: #ffffff;
    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+   /* Glass surfaces over the sky (specs/009-sky-redesign). */
+   --glass: rgba(255, 255, 255, 0.62);
+   --glass-strong: rgba(255, 255, 255, 0.78);
+   --panel: rgba(245, 246, 241, 0.8);
+   --line: rgba(23, 35, 31, 0.1);
+   --line-strong: rgba(23, 35, 31, 0.22);
+   --chip: rgba(8, 109, 78, 0.09);
+   --chip-ink: #075c42;
 }
 
 .dark {
@@ -31,132 +39,13 @@
    --accent-hover: #8ae8bb;
    --on-accent: #102319;
    --contact: #223a2e;
-}
-
-/*
- * Seasonal palettes (specs/003-seasonal-theme). The init script sets
- * data-season on <html>; without it the emerald tokens above apply unchanged.
- * Each season except spring also tints the neutrals (ground, surface, ink,
- * muted) toward its hue, so the whole page belongs to the season, not just
- * accents. Spring declares no neutrals and inherits the emerald originals.
- * Neutrals stay restrained: grounds near charcoal (dark) or near white
- * (light); grounds and surfaces at or below 15% HSL saturation. Type and image
- * backing stay fixed.
- * Light blocks are (0,1,0) and dark blocks (0,2,0), so dark always wins in dark
- * mode; every light block's tokens are therefore re-declared in its dark block.
- * Every pair below is checked for WCAG AA (4.5:1) in both themes.
- */
-[data-season="spring"] {
-   --accent: #086d4e;
-   --accent-hover: #06563e;
-   --on-accent: #ffffff;
-   --contact: #dce9e0;
-}
-.dark[data-season="spring"] {
-   --accent: #64dba3;
-   --accent-hover: #8ae8bb;
-   --on-accent: #102319;
-   --contact: #223a2e;
-}
-[data-season="summer"] {
-   --ground: #f6f5f3;
-   --surface: #eeece8;
-   --ink: #252118;
-   --muted: #666052;
-   --accent: #8a5c00;
-   --accent-hover: #6b4700;
-   --on-accent: #ffffff;
-   --contact: #f0e6c8;
-}
-.dark[data-season="summer"] {
-   --ground: #1a1814;
-   --surface: #26231c;
-   --ink: #f0eee9;
-   --muted: #bcb8ae;
-   --accent: #eec35a;
-   --accent-hover: #f5d68b;
-   --on-accent: #2a1f05;
-   --contact: #383119;
-}
-[data-season="autumn"] {
-   --ground: #f6f4f3;
-   --surface: #eeeae8;
-   --ink: #261d18;
-   --muted: #655952;
-   --accent: #a8420a;
-   --accent-hover: #863407;
-   --on-accent: #ffffff;
-   --contact: #f5e2d5;
-}
-.dark[data-season="autumn"] {
-   --ground: #1a1614;
-   --surface: #25201d;
-   --ink: #f0ecea;
-   --muted: #bcb3ae;
-   --accent: #f6955a;
-   --accent-hover: #f9b387;
-   --on-accent: #2c1406;
-   --contact: #3f2a1e;
-}
-[data-season="winter"] {
-   --ground: #f3f5f6;
-   --surface: #e8ebed;
-   --ink: #182026;
-   --muted: #525d65;
-   --accent: #1c5e8c;
-   --accent-hover: #15496e;
-   --on-accent: #ffffff;
-   --contact: #d9e6ef;
-}
-.dark[data-season="winter"] {
-   --ground: #14181b;
-   --surface: #1d2226;
-   --ink: #e9edf0;
-   --muted: #aeb6bc;
-   --accent: #8ccbf2;
-   --accent-hover: #b2ddf7;
-   --on-accent: #0c1e2b;
-   --contact: #21333f;
-}
-[data-season="wet"] {
-   --ground: #f0f3f4;
-   --surface: #e8edee;
-   --ink: #182325;
-   --muted: #536265;
-   --accent: #095e71;
-   --accent-hover: #074b5a;
-   --on-accent: #ffffff;
-   --contact: #d6e6ea;
-}
-.dark[data-season="wet"] {
-   --ground: #111a1d;
-   --surface: #192327;
-   --ink: #eaeff0;
-   --muted: #afb9bb;
-   --accent: #5fd0d8;
-   --accent-hover: #8ce0e5;
-   --on-accent: #0a2224;
-   --contact: #1e3739;
-}
-[data-season="dry"] {
-   --ground: #f6f3f3;
-   --surface: #eee9e8;
-   --ink: #251918;
-   --muted: #675351;
-   --accent: #9c4650;
-   --accent-hover: #7c363f;
-   --on-accent: #ffffff;
-   --contact: #efdcdc;
-}
-.dark[data-season="dry"] {
-   --ground: #1a1514;
-   --surface: #261e1d;
-   --ink: #f0eae9;
-   --muted: #bcafae;
-   --accent: #e4a39f;
-   --accent-hover: #eebfbc;
-   --on-accent: #2a1414;
-   --contact: #3c2b2a;
+   --glass: rgba(18, 30, 25, 0.58);
+   --glass-strong: rgba(18, 30, 25, 0.74);
+   --panel: rgba(7, 17, 13, 0.55);
+   --line: rgba(170, 220, 190, 0.14);
+   --line-strong: rgba(170, 220, 190, 0.28);
+   --chip: rgba(100, 219, 163, 0.12);
+   --chip-ink: #a7f3d0;
 }
 
 * {
@@ -248,327 +137,6 @@ img {
 .skip-link:focus {
    transform: none;
 }
-.site-header {
-   position: sticky;
-   top: 0;
-   z-index: 20;
-   background: var(--ground);
-}
-.header-inner {
-   min-height: 88px;
-   display: flex;
-   align-items: center;
-   gap: 28px;
-}
-.wordmark {
-   font-size: var(--type-body);
-   font-weight: 600;
-   letter-spacing: -0.035em;
-   margin-right: auto;
-   white-space: nowrap;
-}
-.wordmark span {
-   color: var(--accent);
-}
-.main-nav {
-   display: flex;
-   gap: 30px;
-   align-items: center;
-   font-size: var(--type-small);
-}
-.main-nav a,
-.footer-links a {
-   display: inline-flex;
-   align-items: center;
-   min-height: 44px;
-   text-decoration: underline;
-   text-decoration-color: transparent;
-   text-underline-offset: 6px;
-   transition: text-decoration-color 180ms ease;
-}
-/* Current nav item (specs/006-active-nav-highlight): accent colour plus the hover
-   underline kept visible. Colour only, so size, weight and position never change.
-   Accent on --ground is at least 5.3:1 in every theme and season. */
-.main-nav a[aria-current] {
-   color: var(--accent);
-   text-decoration-color: currentColor;
-}
-@media (prefers-reduced-motion: no-preference) {
-   .main-nav a {
-      transition:
-         color 180ms ease,
-         text-decoration-color 180ms ease;
-   }
-}
-@media (prefers-reduced-motion: reduce) {
-   /* The highlight follows scrolling; with reduced motion it switches instantly. */
-   .main-nav a {
-      transition: none;
-   }
-}
-.theme-toggle,
-.season-toggle {
-   display: grid;
-   place-items: center;
-   flex: 0 0 44px;
-   width: 44px;
-   height: 44px;
-   border: 0;
-   border-radius: 50%;
-   background: var(--surface);
-   color: var(--ink);
-   transition:
-      transform 160ms var(--ease-out),
-      background-color 180ms ease;
-}
-.theme-toggle svg,
-.season-toggle svg {
-   width: 20px;
-   height: 20px;
-}
-.theme-toggle:active,
-.season-toggle:active {
-   transform: scale(0.94);
-}
-/* The icon shows the current theme. Before hydration both icons are rendered and the
-   <html> class picks one (dark, the no-JS default, shows the moon). */
-.theme-toggle,
-.season-toggle {
-   position: relative;
-}
-.theme-toggle .theme-toggle-icon-light,
-.light .theme-toggle .theme-toggle-icon-dark {
-   display: none;
-}
-.light .theme-toggle .theme-toggle-icon-light {
-   display: block;
-}
-/* The season button shows the applied season's icon. Before hydration every icon is
-   rendered and html[data-season] picks one (the compass when absent, as without JS). */
-.season-toggle .season-toggle-icon {
-   display: none;
-}
-:root:not([data-season]) .season-toggle .season-toggle-icon-none,
-[data-season="spring"] .season-toggle .season-toggle-icon-spring,
-[data-season="summer"] .season-toggle .season-toggle-icon-summer,
-[data-season="autumn"] .season-toggle .season-toggle-icon-autumn,
-[data-season="winter"] .season-toggle .season-toggle-icon-winter,
-[data-season="wet"] .season-toggle .season-toggle-icon-wet,
-[data-season="dry"] .season-toggle .season-toggle-icon-dry {
-   display: block;
-}
-/* Auto badges (theme FR-005, season FR-017): a small flat "A" on the circle's
-   bottom-right edge, inside the button's 44px box so it cannot overflow. Colours invert
-   on the accent hover fill. */
-.theme-toggle-badge,
-.season-toggle-badge {
-   position: absolute;
-   right: 1px;
-   bottom: 1px;
-   display: grid;
-   place-items: center;
-   width: 16px;
-   height: 16px;
-   border-radius: 50%;
-   background: var(--accent);
-   color: var(--on-accent);
-   font-family: inherit;
-   font-size: 10px;
-   font-weight: 600;
-   line-height: 1;
-   letter-spacing: 0;
-   pointer-events: none;
-}
-/* Icon animation (FR-013, season FR-018): the incoming mode icon turns and scales in.
-   data-animate is set only for a mode change after mount and cleared on animationend
-   (400 ms fallback). No fill mode, so the resting state is always the plain icon. */
-@keyframes theme-icon-in {
-   from {
-      opacity: 0;
-      transform: rotate(-60deg) scale(0.6);
-   }
-   to {
-      opacity: 1;
-      transform: none;
-   }
-}
-@media (prefers-reduced-motion: no-preference) {
-   .theme-toggle[data-animate="true"] svg,
-   .season-toggle[data-animate="true"] svg {
-      animation: theme-icon-in 220ms var(--ease-out);
-   }
-}
-/* The season button is accent-filled while its menu is open; the badge inverts. */
-.season-toggle[aria-expanded="true"] {
-   background: var(--accent);
-   color: var(--on-accent);
-}
-.season-toggle[aria-expanded="true"] .season-toggle-badge {
-   background: var(--on-accent);
-   color: var(--accent);
-}
-.header-controls {
-   display: flex;
-   align-items: center;
-   gap: 8px;
-}
-/* Mode labels (theme FR-012, season FR-018): decorative, shown on hover, keyboard focus,
-   and briefly after each activation. Absolutely positioned under their own button and
-   right-aligned to it, so they never move the header or leave the viewport. */
-.theme-toggle-wrap,
-.season-toggle-wrap {
-   position: relative;
-   display: flex;
-}
-.theme-toggle-label,
-.season-toggle-label {
-   position: absolute;
-   top: calc(100% + 10px);
-   right: 0;
-   /* The header's own stacking context (z-index 20) lifts this above page content. */
-   z-index: 0;
-   display: none;
-   /* Primary-button treatment as a flat pill: accent fill, type only. */
-   padding: 10px 16px;
-   border-radius: 999px;
-   background: var(--accent);
-   color: var(--on-accent);
-   font-size: var(--type-small);
-   font-weight: 600;
-   letter-spacing: -0.025em;
-   line-height: 1;
-   white-space: nowrap;
-   pointer-events: none;
-}
-.theme-toggle:focus-visible + .theme-toggle-label,
-.theme-toggle-label[data-visible="true"],
-.season-toggle:focus-visible + .season-toggle-label,
-.season-toggle-label[data-visible="true"] {
-   display: block;
-}
-/* No label alongside the open season menu (the header's two labels included). */
-.header-controls .season-toggle-wrap:has(.season-toggle[aria-expanded="true"]) .season-toggle-label,
-.header-controls:has(.season-toggle[aria-expanded="true"]) .theme-toggle-label {
-   display: none;
-}
-/* Season menu (FR-019): a flat rounded panel in the site's tokens and type, no border,
-   shadow or gradient. The selected row is an accent pill like the primary button. Its
-   right edge sits at the season button (left of the theme toggle), so the width is
-   capped by that offset plus the page gutter to stay inside the viewport. */
-.season-menu {
-   position: absolute;
-   top: calc(100% + 10px);
-   right: 0;
-   z-index: 1;
-   width: max-content;
-   min-width: min(260px, calc(100vw - 92px));
-   max-width: calc(100vw - 92px);
-   margin: 0;
-   padding: 8px;
-   list-style: none;
-   background: var(--surface);
-   color: var(--ink);
-   border-radius: 28px;
-}
-.season-menu li {
-   display: block;
-}
-.season-option {
-   display: flex;
-   align-items: center;
-   gap: 12px;
-   width: 100%;
-   min-height: 46px;
-   padding: 10px 16px;
-   border: 0;
-   border-radius: 999px;
-   background: transparent;
-   color: inherit;
-   font-size: var(--type-small);
-   font-weight: 500;
-   letter-spacing: -0.025em;
-   line-height: 1.2;
-   text-align: left;
-   white-space: nowrap;
-}
-.season-option svg {
-   flex: 0 0 20px;
-   width: 20px;
-   height: 20px;
-}
-.season-option:focus-visible {
-   background: color-mix(in srgb, var(--ink) 8%, transparent);
-   outline: 3px solid var(--accent);
-   outline-offset: 2px;
-}
-.season-option[aria-checked="true"] {
-   background: var(--accent);
-   color: var(--on-accent);
-   font-weight: 600;
-}
-/* "Automatic" tag on the detected season's row: a small filled chip (no border). On the
-   selected accent pill it inverts like the button's "A" badge. */
-.season-tag {
-   margin-left: auto;
-   padding: 4px 10px;
-   border-radius: 999px;
-   background: color-mix(in srgb, var(--ink) 10%, transparent);
-   color: var(--ink);
-   font-size: 13px;
-   font-weight: 600;
-   letter-spacing: -0.01em;
-   line-height: 1.2;
-}
-.season-option[aria-checked="true"] .season-tag {
-   background: var(--on-accent);
-   color: var(--accent);
-}
-.season-option > span:first-of-type {
-   margin-right: 20px;
-}
-/* One header label at a time: hovering or focusing one control hides the other's. */
-.header-controls:has(.season-toggle:focus-visible) .theme-toggle-label,
-.header-controls:has(.theme-toggle:focus-visible) .season-toggle-label {
-   display: none;
-}
-.hero {
-   padding-top: 72px;
-   padding-bottom: 104px;
-}
-.hero-heading {
-   font-size: clamp(64px, 9vw, 130px);
-   line-height: 0.98;
-   letter-spacing: -0.07em;
-   font-weight: 500;
-}
-.hero-line {
-   display: block;
-   overflow: hidden;
-   padding-bottom: 0.1em;
-   margin-bottom: -0.1em;
-}
-.hero-line > span {
-   display: block;
-}
-.hero-bottom {
-   display: flex;
-   justify-content: space-between;
-   align-items: flex-end;
-   gap: 64px;
-   margin-top: 60px;
-}
-.hero-intro {
-   max-width: 510px;
-   font-size: var(--type-body);
-   line-height: 1.55;
-}
-.hero-actions {
-   display: flex;
-   flex-direction: column;
-   align-items: flex-start;
-   gap: 14px;
-   min-width: 210px;
-}
 .button {
    min-height: 56px;
    display: inline-flex;
@@ -600,114 +168,607 @@ img {
    text-decoration-thickness: 1px;
    font-size: var(--type-small);
 }
-.work-section {
-   padding-top: 40px;
-}
-.section-intro {
-   display: flex;
-   justify-content: space-between;
-   align-items: flex-end;
-   gap: 40px;
-   margin-bottom: 48px;
-}
-.section-intro p {
-   max-width: 310px;
-   font-size: var(--type-body);
-}
-.featured-projects {
-   display: flex;
-   flex-direction: column;
-   gap: 104px;
-}
-.project-image {
-   overflow: hidden;
-   background: var(--image-ground);
-}
-.project-image img {
-   width: 100%;
-   height: 100%;
-   object-fit: cover;
-}
-.project-lead .project-image {
-   aspect-ratio: 2 / 1;
-}
-.project-lead .project-image img {
-   object-position: center 46%;
-}
-.project-lead .project-info {
+
+.theme-toggle {
    display: grid;
-   grid-template-columns: 1fr 1fr;
-   gap: 64px;
-   margin-top: 32px;
+   place-items: center;
+   flex: 0 0 44px;
+   width: 44px;
+   height: 44px;
+   border: 0;
+   border-radius: 50%;
+   background: var(--surface);
+   color: var(--ink);
+   transition:
+      transform 160ms var(--ease-out),
+      background-color 180ms ease;
 }
-.project h3 {
-   font-size: var(--type-heading);
+.theme-toggle svg {
+   width: 20px;
+   height: 20px;
 }
-.project-kind {
-   color: var(--muted);
+.theme-toggle:active {
+   transform: scale(0.94);
+}
+/* The icon shows the current theme. Before hydration both icons are rendered and the
+   <html> class picks one (dark, the no-JS default, shows the moon). */
+.theme-toggle {
+   position: relative;
+}
+.theme-toggle .theme-toggle-icon-light,
+.light .theme-toggle .theme-toggle-icon-dark {
+   display: none;
+}
+.light .theme-toggle .theme-toggle-icon-light {
+   display: block;
+}
+/* Auto badges (theme FR-005): a small flat "A" on the circle's
+   bottom-right edge, inside the button's 44px box so it cannot overflow. Colours invert
+   on the accent hover fill. */
+.theme-toggle-badge {
+   position: absolute;
+   right: 1px;
+   bottom: 1px;
+   display: grid;
+   place-items: center;
+   width: 16px;
+   height: 16px;
+   border-radius: 50%;
+   background: var(--accent);
+   color: var(--on-accent);
+   font-family: inherit;
+   font-size: 10px;
+   font-weight: 600;
+   line-height: 1;
+   letter-spacing: 0;
+   pointer-events: none;
+}
+/* Icon animation (FR-013): the incoming mode icon turns and scales in.
+   data-animate is set only for a mode change after mount and cleared on animationend
+   (400 ms fallback). No fill mode, so the resting state is always the plain icon. */
+@keyframes theme-icon-in {
+   from {
+      opacity: 0;
+      transform: rotate(-60deg) scale(0.6);
+   }
+   to {
+      opacity: 1;
+      transform: none;
+   }
+}
+@media (prefers-reduced-motion: no-preference) {
+   .theme-toggle[data-animate="true"] svg {
+      animation: theme-icon-in 220ms var(--ease-out);
+   }
+}
+.header-controls {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+}
+/* Mode labels (theme FR-012): decorative, shown on hover, keyboard focus,
+   and briefly after each activation. Absolutely positioned under their own button and
+   right-aligned to it, so they never move the header or leave the viewport. */
+.theme-toggle-wrap {
+   position: relative;
+   display: flex;
+}
+.theme-toggle-label {
+   position: absolute;
+   top: calc(100% + 10px);
+   right: 0;
+   /* The header's own stacking context (z-index 20) lifts this above page content. */
+   z-index: 0;
+   display: none;
+   /* Primary-button treatment as a flat pill: accent fill, type only. */
+   padding: 10px 16px;
+   border-radius: 999px;
+   background: var(--accent);
+   color: var(--on-accent);
    font-size: var(--type-small);
-   margin-top: 8px;
+   font-weight: 600;
+   letter-spacing: -0.025em;
+   line-height: 1;
+   white-space: nowrap;
+   pointer-events: none;
 }
-.project-description > p {
-   font-size: var(--type-body);
+.theme-toggle:focus-visible + .theme-toggle-label,
+.theme-toggle-label[data-visible="true"] {
+   display: block;
 }
-.project-stack {
+
+/*
+ * Sky redesign (specs/009-sky-redesign): calmer type and frosted glass surfaces over the
+ * Three.js sky. Glass tokens live in :root and .dark; text on glass keeps 4.5:1 because the
+ * sky shaders cap their brightness (specs/008-threejs-background FR-004).
+ */
+.sr-only {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   padding: 0;
+   margin: -1px;
+   overflow: hidden;
+   clip: rect(0, 0, 0, 0);
+   white-space: nowrap;
+   border: 0;
+}
+.glass,
+.glass-strong {
+   border: 1px solid var(--line);
+   -webkit-backdrop-filter: blur(16px);
+   backdrop-filter: blur(16px);
+}
+.glass {
+   background: var(--glass);
+}
+.glass-strong {
+   background: var(--glass-strong);
+}
+.kicker {
+   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+   font-size: 13px;
+   font-weight: 500;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   color: var(--muted);
+}
+.kicker-accent {
+   color: var(--accent);
+}
+.chip {
+   align-self: flex-start;
+   display: inline-flex;
+   align-items: center;
+   padding: 5px 12px;
+   border-radius: 999px;
+   background: var(--chip);
+   color: var(--chip-ink);
+   font-size: 13px;
+   font-weight: 500;
+   line-height: 1.3;
+}
+.chip-solid {
+   background: var(--accent);
+   color: var(--on-accent);
+   font-weight: 600;
+}
+.stack-list {
    display: flex;
    flex-wrap: wrap;
-   column-gap: 16px;
-   row-gap: 5px;
+   gap: 6px;
+   margin: 0;
    padding: 0;
    list-style: none;
-   margin: 22px 0 12px;
-   font-size: var(--type-small);
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 12px;
+}
+.stack-list li {
+   padding: 6px 10px;
+   border-radius: 8px;
+   border: 1px solid var(--line);
    color: var(--muted);
 }
-.project-links {
+
+/* Buttons: pill shapes. .button and .text-link stay for the blog and 404 pages. */
+.btn {
+   min-height: 52px;
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   padding: 0 24px;
+   border-radius: 999px;
+   font-size: var(--type-small);
+   font-weight: 600;
+   white-space: nowrap;
+   transition:
+      transform 160ms var(--ease-out),
+      background-color 180ms ease,
+      border-color 180ms ease;
+}
+.btn svg {
+   flex-shrink: 0;
+}
+.btn:active {
+   transform: scale(0.98);
+}
+.btn-primary {
+   background: var(--accent);
+   color: var(--on-accent);
+}
+.btn-ghost {
+   border: 1px solid var(--line-strong);
+   background: var(--glass);
+   color: var(--ink);
+   -webkit-backdrop-filter: blur(12px);
+   backdrop-filter: blur(12px);
+}
+.btn-small {
+   min-height: 46px;
+   padding: 0 18px;
+   font-size: 15px;
+}
+
+/* Header: a floating glass bar; on phones its links and theme toggle move into a menu. */
+.site-header {
+   position: sticky;
+   top: 0;
+   z-index: 20;
+   padding-top: 16px;
+}
+.header-bar {
+   position: relative;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 16px;
+   min-height: 62px;
+   padding: 8px 8px 8px 14px;
+   border-radius: 999px;
+   background: var(--glass-strong);
+   border: 1px solid var(--line);
+   -webkit-backdrop-filter: blur(16px);
+   backdrop-filter: blur(16px);
+}
+.wordmark {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   min-height: 44px;
+   min-width: 0;
+   font-size: var(--type-small);
+   font-weight: 600;
+   letter-spacing: -0.02em;
+   white-space: nowrap;
+}
+.wordmark-mark {
+   flex: 0 0 32px;
+   display: grid;
+   place-items: center;
+   width: 32px;
+   height: 32px;
+   border-radius: 50%;
+   background: var(--accent);
+   color: var(--on-accent);
+   font-size: 13px;
+   letter-spacing: 0;
+}
+.header-panel {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+}
+.main-nav {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+   font-size: 15px;
+}
+.main-nav a {
+   display: inline-flex;
+   align-items: center;
+   min-height: 44px;
+   padding: 0 14px;
+   border-radius: 999px;
+   color: var(--muted);
+}
+/* Current nav item (specs/006-active-nav-highlight): accent text on a tinted pill. Colour
+   and fill only, so size, weight and position never change. */
+.main-nav a[aria-current] {
+   color: var(--accent);
+   background: var(--chip);
+}
+.header-theme {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   margin-left: 4px;
+}
+.header-theme-label {
+   display: none;
+}
+.menu-toggle {
+   display: none;
+   align-items: center;
+   gap: 8px;
+   height: 44px;
+   padding: 0 16px;
+   border: 0;
+   border-radius: 999px;
+   background: var(--accent);
+   color: var(--on-accent);
+   font-size: 15px;
+   font-weight: 600;
+}
+.menu-toggle svg {
+   width: 18px;
+   height: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+   .main-nav a {
+      transition:
+         color 180ms ease,
+         background-color 180ms ease;
+   }
+}
+
+/* Home page rhythm */
+.home-main {
+   display: flex;
+   flex-direction: column;
+   gap: clamp(88px, 11vw, 150px);
+   padding-block: clamp(48px, 7vw, 96px) clamp(88px, 11vw, 150px);
+}
+.home-main:focus {
+   outline: none;
+}
+.section-head {
    display: flex;
    flex-wrap: wrap;
-   column-gap: 28px;
-   row-gap: 4px;
+   align-items: flex-end;
+   justify-content: space-between;
+   gap: 16px 40px;
+   margin-bottom: 32px;
 }
-.project-split {
-   display: grid;
-   grid-template-columns: 1.5fr 1fr;
-   align-items: center;
-   gap: 64px;
+.section-head > div {
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
 }
-.project-split .project-image {
-   aspect-ratio: 3 / 2;
+.section-head h2,
+.about-copy h2 {
+   font-size: clamp(32px, 3.6vw, 48px);
+   font-weight: 500;
+   letter-spacing: -0.035em;
+   line-height: 1.1;
 }
-.project-split .project-info {
+.section-lede {
+   max-width: 42ch;
+   color: var(--muted);
+}
+
+/* Hero */
+.hero {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-end;
+   gap: 40px 56px;
+}
+.hero-copy {
+   flex: 999 1 560px;
+   min-width: 0;
    display: flex;
    flex-direction: column;
    gap: 24px;
 }
-.project-split:nth-child(3) {
-   grid-template-columns: 1fr 1.5fr;
+.status-chip {
+   align-self: flex-start;
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   padding: 7px 14px;
+   border-radius: 999px;
+   background: var(--chip);
+   color: var(--chip-ink);
+   font-size: 14px;
+   font-weight: 500;
 }
-.project-split:nth-child(3) .project-image {
-   grid-column: 2;
-   grid-row: 1;
+.status-dot {
+   width: 8px;
+   height: 8px;
+   border-radius: 50%;
+   background: var(--accent);
 }
-.project-split:nth-child(3) .project-info {
-   grid-column: 1;
-   grid-row: 1;
+.hero-heading {
+   font-size: clamp(40px, 5.4vw, 74px);
+   font-weight: 500;
+   letter-spacing: -0.04em;
+   line-height: 1.04;
+}
+.hero-intro {
+   max-width: 58ch;
+   color: var(--muted);
+   line-height: 1.6;
+}
+.hero-actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12px;
+   padding-top: 8px;
+}
+.now-card {
+   flex: 1 1 300px;
+   max-width: 420px;
+   padding: 24px;
+   border-radius: 24px;
+}
+.now-card ul {
+   display: flex;
+   flex-direction: column;
+   margin: 18px 0 0;
+   padding: 0;
+   list-style: none;
+}
+.now-card li {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+   padding-block: 16px;
+   font-size: var(--type-small);
+}
+.now-card li + li {
+   border-top: 1px solid var(--line);
+}
+.now-card li:first-child {
+   padding-top: 0;
+}
+.now-card li:last-child {
+   padding-bottom: 0;
+}
+.now-card strong {
+   font-weight: 600;
+}
+.now-card span {
+   color: var(--muted);
+   font-size: 14px;
+}
+.now-card a {
+   text-decoration: underline;
+   text-decoration-color: var(--line-strong);
+   text-underline-offset: 4px;
+}
+
+/* Projects */
+.project-list {
+   display: flex;
+   flex-direction: column;
+   gap: 32px;
+}
+.project-card {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 32px;
+   padding: clamp(16px, 2.2vw, 28px);
+   border-radius: 28px;
+}
+.project-card[data-flip] {
+   flex-direction: row-reverse;
+}
+.project-image,
+.project-diagram {
+   flex: 999 1 480px;
+   min-width: 0;
+   margin: 0;
+   border-radius: 18px;
+   border: 1px solid var(--line);
+   overflow: hidden;
+}
+.project-image {
+   background: var(--image-ground);
+}
+.project-image img {
+   width: 100%;
+   height: auto;
+}
+.project-info {
+   flex: 1 1 320px;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 16px;
+   padding: 8px 4px;
+}
+.project-title-block {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+}
+.project-title-block h3 {
+   font-size: 32px;
+   letter-spacing: -0.03em;
+}
+.project-kind,
+.project-summary {
+   color: var(--muted);
+}
+.project-summary {
+   line-height: 1.6;
+}
+.project-links {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 10px;
+   margin-top: auto;
+   padding-top: 8px;
+}
+.project-diagram {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+   padding: clamp(16px, 2.4vw, 32px);
+   background: var(--panel);
+   font-size: 14px;
+}
+.diagram-client {
+   align-self: center;
+   padding: 14px 20px;
+   border-radius: 14px;
+   border: 1px solid var(--accent);
+   text-align: center;
+}
+.diagram-client strong,
+.diagram-backing strong {
+   display: block;
+   font-weight: 600;
+}
+.diagram-client span,
+.diagram-backing span {
+   color: var(--muted);
+   font-size: 12px;
+}
+.diagram-client span {
+   font-family: var(--font-mono), ui-monospace, monospace;
+}
+.diagram-line {
+   align-self: center;
+   width: 1px;
+   height: 22px;
+   background: var(--accent);
+}
+.diagram-line-split {
+   align-self: stretch;
+   width: auto;
+   background: linear-gradient(90deg, transparent 24.5%, var(--line-strong) 24.5%, var(--line-strong) calc(24.5% + 1px), transparent calc(24.5% + 1px), transparent 74.5%, var(--line-strong) 74.5%, var(--line-strong) calc(74.5% + 1px), transparent calc(74.5% + 1px));
+}
+.diagram-services {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   padding: 14px;
+   border-radius: 14px;
+   border: 1px dashed var(--line-strong);
+}
+.diagram-label {
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 11px;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   color: var(--muted);
+}
+.diagram-services > div,
+.diagram-backing {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+}
+.diagram-services > div span {
+   flex: 1 1 90px;
+   padding: 10px;
+   border-radius: 10px;
+   background: var(--chip);
+   text-align: center;
+}
+.diagram-backing > div {
+   flex: 1 1 160px;
+   padding: 12px;
+   border-radius: 12px;
+   border: 1px solid var(--line-strong);
+   text-align: center;
 }
 .project-archive {
-   margin-top: 80px;
-   background: var(--surface);
+   margin-top: 32px;
+   border-radius: 24px;
 }
 .project-archive summary {
-   list-style: none;
-   cursor: pointer;
    display: flex;
    justify-content: space-between;
    align-items: center;
-   min-height: 96px;
-   padding: 24px 32px;
-   font-size: var(--type-lead);
-   font-weight: 500;
-   letter-spacing: -0.035em;
+   gap: 20px;
+   min-height: 64px;
+   padding: 0 24px;
+   list-style: none;
+   cursor: pointer;
+   font-weight: 600;
 }
 .project-archive summary::-webkit-details-marker {
    display: none;
@@ -717,496 +778,574 @@ img {
 }
 .disclosure-symbol {
    position: relative;
-   width: 24px;
-   height: 24px;
-   margin-left: 20px;
-   flex-shrink: 0;
+   width: 16px;
+   height: 16px;
 }
 .disclosure-symbol::before,
 .disclosure-symbol::after {
    content: "";
    position: absolute;
-   top: 11px;
-   left: 3px;
-   width: 18px;
-   height: 2px;
+   top: 50%;
+   left: 0;
+   width: 16px;
+   height: 1.5px;
    background: currentColor;
-   transition: transform 180ms var(--ease-out);
 }
 .disclosure-symbol::after {
    transform: rotate(90deg);
 }
 details[open] .disclosure-symbol::after {
-   transform: rotate(0);
+   transform: none;
 }
 .archive-list {
-   padding: 8px 32px 40px;
    display: grid;
-   gap: 40px;
-}
-.project-archive:not([open]) .archive-list {
-   display: none;
-}
-.archive-project {
-   display: grid;
-   grid-template-columns: 220px 1fr;
-   gap: 32px;
-   align-items: start;
-}
-.archive-project img {
-   width: 220px;
-   aspect-ratio: 3 / 2;
-   object-fit: cover;
-}
-.archive-project h3 {
-   font-size: var(--type-lead);
+   gap: 24px;
+   padding: 0 24px 24px;
 }
 .archive-project p {
-   font-size: var(--type-small);
-   margin-top: 12px;
-}
-.archive-project .project-links {
    margin-top: 8px;
+   color: var(--muted);
 }
-/* The surface band is painted by ::before at z-index -2 in the root stacking
-   context (the section stays z-index auto, so it creates no context of its
-   own). That keeps the band below the seasonal ambient layer (-1), so particles
-   drift across this section too, while the content stays above both. */
-.experience-section {
-   position: relative;
+
+/* Experience */
+.timeline {
+   margin: 0;
+   padding: 8px clamp(16px, 2.4vw, 32px);
+   border-radius: 28px;
+   list-style: none;
 }
-.experience-section::before {
-   content: "";
-   position: absolute;
-   inset: 0;
-   z-index: -2;
-   background: var(--surface);
-}
-.experience-layout {
-   display: grid;
-   grid-template-columns: 1fr 1.7fr;
-   gap: 80px;
-   align-items: start;
-}
-.experience-intro p {
-   margin-top: 24px;
-   max-width: 28ch;
-}
-.experience-list {
-   display: grid;
-   gap: 48px;
-}
-.experience-topline {
+.timeline-item {
    display: flex;
-   justify-content: space-between;
-   align-items: baseline;
    flex-wrap: wrap;
-   gap: 8px 20px;
+   gap: 8px 32px;
+   padding-block: 24px;
 }
-.experience-topline h3,
-.experience-topline h3 a {
-   font-size: var(--type-lead);
+.timeline-item + .timeline-item {
+   border-top: 1px solid var(--line);
 }
-.experience-topline h3 a {
-   min-height: auto;
-}
-.experience-date {
-   font-size: var(--type-small);
+.timeline-date {
+   flex: 0 0 190px;
+   padding-top: 4px;
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 13px;
    color: var(--muted);
    font-variant-numeric: tabular-nums;
 }
-.experience-role {
-   font-size: var(--type-small);
-   margin-top: 8px;
+.timeline-date[data-current] {
+   color: var(--accent);
+}
+.timeline-role {
+   flex: 1 1 240px;
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+}
+.timeline-role h3 {
+   font-size: 19px;
+   font-weight: 600;
+   letter-spacing: -0.02em;
+}
+.timeline-role p {
    color: var(--muted);
-}
-.experience-item ul {
-   list-style-type: disc;
-   padding-left: 20px;
-   margin: 18px 0 0;
    font-size: var(--type-small);
-   line-height: 1.7;
 }
-.experience-item li + li {
-   margin-top: 8px;
+.timeline-role a {
+   text-decoration: underline;
+   text-decoration-color: var(--line-strong);
+   text-underline-offset: 4px;
 }
+.timeline-summary {
+   flex: 2 1 340px;
+   color: var(--muted);
+   font-size: var(--type-small);
+   line-height: 1.6;
+}
+
+/* About */
 .about-top {
-   display: grid;
-   grid-template-columns: 340px 1fr;
-   gap: 110px;
-   align-items: start;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-start;
+   gap: 40px 56px;
+}
+.about-portrait {
+   flex: 1 1 280px;
+   max-width: 380px;
+   padding: 10px;
+   border-radius: 28px;
 }
 .about-portrait img {
    width: 100%;
    height: auto;
    aspect-ratio: 1;
    object-fit: cover;
+   border-radius: 20px;
 }
-.about-portrait p {
-   margin-top: 16px;
+.about-copy {
+   flex: 999 1 460px;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 18px;
+}
+.about-copy p:not(.kicker) {
+   max-width: 62ch;
    color: var(--muted);
-   font-size: var(--type-small);
+   line-height: 1.7;
 }
-.about-copy h2 {
-   margin-bottom: 32px;
+.skills {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+   margin-top: 40px;
 }
-.about-copy p + p {
-   margin-top: 20px;
-}
-.about-statement {
-   font-size: var(--type-lead);
-   line-height: 1.4;
-   letter-spacing: -0.025em;
-}
-.capabilities {
-   display: grid;
-   grid-template-columns: 340px 1fr;
-   gap: 110px;
-   margin-top: 88px;
-}
-.capability-list {
-   display: grid;
-   grid-template-columns: 1fr 1fr;
-   column-gap: 40px;
-   row-gap: 32px;
-   margin: 0;
-}
-.capability-list dt {
-   font-size: var(--type-body);
+.skills h3 {
+   font-size: 20px;
    font-weight: 600;
-   margin-bottom: 8px;
+   letter-spacing: -0.02em;
 }
-.capability-list dd {
-   font-size: var(--type-small);
+.skill-list {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12px;
    margin: 0;
 }
-/* Band painted below the seasonal ambient layer; see .experience-section. */
-.contact-section {
-   position: relative;
+.skill-card {
+   flex: 1 1 300px;
+   padding: 20px;
+   border-radius: 20px;
 }
-.contact-section::before {
+.skill-card dt {
+   margin-bottom: 8px;
+   font-weight: 600;
+}
+.skill-card dd {
+   margin: 0;
+   color: var(--muted);
+   font-size: 15px;
+   line-height: 1.6;
+}
+
+/* Blog posts on the home page; the whole card is the post link. */
+.post-cards {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 16px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+.post-card {
+   position: relative;
+   flex: 1 1 300px;
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+   padding: 24px;
+   border-radius: 24px;
+}
+.post-card time,
+.post-row time,
+.featured-post-meta time {
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 12px;
+   color: var(--muted);
+}
+.post-card h3 {
+   font-size: 20px;
+   font-weight: 600;
+   letter-spacing: -0.02em;
+   line-height: 1.3;
+}
+.post-card h3 a::after,
+.post-row h3 a::after,
+.featured-post h2 a::after {
    content: "";
    position: absolute;
    inset: 0;
-   z-index: -2;
-   background: var(--contact);
+   border-radius: inherit;
 }
-.contact-inner {
-   padding-block: 88px;
+.post-card p {
+   display: -webkit-box;
+   -webkit-box-orient: vertical;
+   -webkit-line-clamp: 3;
+   overflow: hidden;
+   color: var(--muted);
+   font-size: 15px;
+   line-height: 1.6;
 }
-.contact-section h2 {
-   font-size: var(--type-display);
-   line-height: 1;
-   letter-spacing: -0.065em;
-}
-.contact-bottom {
+
+/* Contact */
+.contact-panel {
    display: flex;
+   flex-wrap: wrap;
    align-items: flex-end;
-   justify-content: space-between;
-   gap: 48px;
-   margin-top: 48px;
+   gap: 32px 56px;
+   padding: clamp(28px, 5vw, 64px);
+   border-radius: 32px;
 }
-.contact-bottom p {
-   font-size: var(--type-body);
-   max-width: 440px;
-}
-.contact-bottom .button {
-   flex-shrink: 0;
-}
-.site-footer {
-   padding-top: 64px;
-   padding-bottom: 28px;
-}
-.footer-wordmark {
-   display: inline-block;
-   font-size: var(--type-display);
-   letter-spacing: -0.075em;
-   font-weight: 600;
-   line-height: 1.1;
-}
-.footer-bottom {
+.contact-title {
+   flex: 999 1 480px;
+   min-width: 0;
    display: flex;
+   flex-direction: column;
+   gap: 14px;
+}
+.contact-title h2 {
+   font-size: clamp(40px, 5.6vw, 80px);
+   font-weight: 500;
+   letter-spacing: -0.045em;
+   line-height: 1.02;
+}
+.contact-body {
+   flex: 1 1 300px;
+   display: flex;
+   flex-direction: column;
+   gap: 20px;
+}
+.contact-body p {
+   color: var(--muted);
+}
+.contact-actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 10px;
+}
+
+/* Footer */
+.site-footer {
+   display: flex;
+   flex-wrap: wrap;
    justify-content: space-between;
    align-items: center;
-   gap: 24px;
-   margin-top: 44px;
-   font-size: var(--type-small);
+   gap: 8px 24px;
+   padding-block: 8px 32px;
    color: var(--muted);
+   font-size: 14px;
 }
 .footer-links {
    display: flex;
-   gap: 28px;
+   flex-wrap: wrap;
+   gap: 4px 20px;
 }
-.footer-top-link {
+.footer-links a {
    display: inline-flex;
    align-items: center;
+   gap: 6px;
+   min-height: 44px;
+   text-decoration: underline;
+   text-decoration-color: transparent;
+   text-underline-offset: 6px;
+   transition: text-decoration-color 180ms ease;
+}
+
+/* Blog index */
+.blog-main {
+   min-height: 60vh;
+   padding-block: clamp(48px, 7vw, 88px) clamp(72px, 9vw, 120px);
+}
+.blog-intro {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-end;
+   justify-content: space-between;
+   gap: 24px 56px;
+   margin-bottom: 40px;
+}
+.blog-intro > div {
+   flex: 999 1 520px;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 16px;
+}
+.blog-intro h1 {
+   font-size: clamp(44px, 6vw, 84px);
+   font-weight: 500;
+   letter-spacing: -0.045em;
+   line-height: 1;
+}
+.blog-intro > p {
+   flex: 1 1 300px;
+   max-width: 44ch;
+   color: var(--muted);
+   line-height: 1.6;
+}
+.blog-index {
+   display: flex;
+   flex-direction: column;
+   gap: 24px;
+}
+.topic-filter {
+   display: flex;
+   gap: 8px;
+   overflow-x: auto;
+   padding-bottom: 4px;
+}
+.topic-filter button {
+   flex: 0 0 auto;
+   min-height: 44px;
+   padding: 0 16px;
+   border-radius: 999px;
+   border: 1px solid var(--line);
+   background: var(--glass);
+   color: var(--ink);
+   font-size: 15px;
+   font-weight: 500;
+   white-space: nowrap;
+   -webkit-backdrop-filter: blur(12px);
+   backdrop-filter: blur(12px);
+}
+.topic-filter button[aria-pressed="true"] {
+   border-color: var(--accent);
+   background: var(--accent);
+   color: var(--on-accent);
+}
+.featured-post {
+   position: relative;
+   display: flex;
+   flex-wrap: wrap;
+   gap: 24px 48px;
+   padding: clamp(24px, 3.6vw, 48px);
+   border-radius: 32px;
+}
+.featured-post-copy {
+   flex: 999 1 520px;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 16px;
+}
+.featured-post-meta {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 8px 12px;
+}
+.featured-post h2 {
+   font-size: clamp(30px, 3.6vw, 48px);
+   font-weight: 500;
+   letter-spacing: -0.035em;
+   line-height: 1.08;
+}
+.featured-post-copy > p:last-child {
+   max-width: 60ch;
+   color: var(--muted);
+   line-height: 1.6;
+}
+/* The "Read post" pill is decorative: its blur makes it a stacking context that would sit
+   above the title link's full-card overlay, so clicks and the pointer pass through to it. */
+.featured-post-side .btn {
+   pointer-events: none;
+}
+.featured-post-side {
+   flex: 1 1 240px;
+   display: flex;
+   flex-direction: column;
+   justify-content: space-between;
+   align-items: flex-start;
+   gap: 20px;
+}
+.post-year {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 16px 40px;
+   padding-top: 16px;
+}
+.post-year > h2 {
+   flex: 0 0 120px;
+   padding-top: 20px;
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 14px;
+   font-weight: 500;
+   letter-spacing: 0.06em;
+   color: var(--accent);
+}
+.post-list {
+   flex: 1 1 560px;
+   min-width: 0;
+   margin: 0;
+   padding: 0 clamp(16px, 2.4vw, 28px);
+   border-radius: 28px;
+   list-style: none;
+}
+.post-row {
+   position: relative;
+   display: flex;
+   flex-wrap: wrap;
+   gap: 10px 32px;
+   padding-block: 24px;
+}
+.post-row + .post-row {
+   border-top: 1px solid var(--line);
+}
+.post-row time {
+   flex: 0 0 110px;
+   padding-top: 4px;
+   font-size: 13px;
+}
+.post-row > div {
+   flex: 1 1 360px;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
    gap: 8px;
 }
-.footer-top-link svg,
-.text-link svg {
-   flex-shrink: 0;
+.post-row h3 {
+   font-size: 20px;
+   font-weight: 600;
+   letter-spacing: -0.02em;
+   line-height: 1.3;
+   overflow-wrap: anywhere;
+}
+.post-row p {
+   color: var(--muted);
+   font-size: 15px;
+   line-height: 1.6;
+}
+.post-row .post-topics {
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 12px;
+}
+.blog-filter-empty {
+   color: var(--muted);
+}
+.blog-empty {
+   padding: 32px;
+   border-radius: 24px;
 }
 
 @media (hover: hover) {
-   .main-nav a:hover,
+   .main-nav a:hover {
+      color: var(--ink);
+      background: var(--chip);
+   }
+   .main-nav a[aria-current]:hover {
+      color: var(--accent);
+   }
    .footer-links a:hover {
       text-decoration-color: currentColor;
    }
    .text-link:hover,
-   .footer-wordmark:hover,
-   .wordmark:hover {
+   .wordmark:hover,
+   .post-card h3 a:hover,
+   .post-row h3 a:hover,
+   .featured-post h2 a:hover {
       color: var(--accent);
    }
-   .button:hover {
+   .button:hover,
+   .btn-primary:hover {
       background: var(--accent-hover);
    }
-   .theme-toggle:hover,
-   .season-toggle:hover:not(:disabled) {
+   .btn-ghost:hover {
+      border-color: var(--accent);
+   }
+   .theme-toggle:hover {
       background: var(--accent);
       color: var(--on-accent);
    }
-   .theme-toggle:hover .theme-toggle-badge,
-   .season-toggle:hover:not(:disabled) .season-toggle-badge {
+   .theme-toggle:hover .theme-toggle-badge {
       background: var(--on-accent);
       color: var(--accent);
    }
    /* Scoped to hover-capable pointers so a sticky touch :hover never shows a stale label. */
-   .theme-toggle:hover + .theme-toggle-label,
-   .season-toggle:hover:not(:disabled) + .season-toggle-label {
+   .theme-toggle:hover + .theme-toggle-label {
       display: block;
-   }
-   .header-controls:has(.season-toggle:hover:not(:disabled)) .theme-toggle-label,
-   .header-controls:has(.theme-toggle:hover) .season-toggle-label {
-      display: none;
-   }
-   .season-option:hover:not([aria-checked="true"]) {
-      background: color-mix(in srgb, var(--ink) 8%, transparent);
    }
    .project-archive summary:hover {
       color: var(--accent);
    }
-}
-
-@media (max-width: 1000px) {
-   .project-split {
-      gap: 36px;
-   }
-   .experience-layout {
-      grid-template-columns: 1fr 1.6fr;
-      gap: 40px;
-   }
-   .about-top,
-   .capabilities {
-      grid-template-columns: 260px 1fr;
-      gap: 48px;
-   }
-   .capability-list {
-      grid-template-columns: 1fr;
-   }
-   .hero-bottom {
-      gap: 40px;
-   }
-   .hero-intro {
-      max-width: 440px;
+   .post-card:hover,
+   .post-row:hover,
+   .featured-post:hover {
+      border-color: var(--line-strong);
    }
 }
 
 @media (max-width: 767px) {
-   :root {
-      --type-lead: 24px;
-      --type-display: clamp(40px, 12.5vw, 106px);
-   }
    html {
-      scroll-padding-top: 130px;
+      scroll-padding-top: 100px;
    }
    .content-width {
-      width: calc(100% - 40px);
+      width: calc(100% - 32px);
    }
-   .section-space {
-      padding-block: 72px;
-   }
-   .header-inner {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 0 16px;
-      padding-top: 10px;
-      padding-bottom: 6px;
-   }
-   .main-nav {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-content: space-between;
-      gap: 12px;
-   }
-   .header-controls {
-      grid-row: 1;
-      grid-column: 2;
-   }
-   .hero {
-      padding-top: 46px;
-      padding-bottom: 72px;
-   }
-   .hero-heading {
-      font-size: clamp(40px, 10.5vw, 72px);
-      letter-spacing: -0.065em;
-   }
-   .hero-bottom {
-      display: block;
-      margin-top: 32px;
-   }
-   .hero-intro {
-      font-size: var(--type-body);
-      max-width: 33ch;
-   }
-   .hero-actions {
-      flex-direction: row;
-      align-items: center;
-      flex-wrap: wrap;
-      column-gap: 22px;
-      row-gap: 8px;
-      margin-top: 24px;
-   }
-   .button {
-      gap: 24px;
-      padding-inline: 20px;
-   }
-   .hero-actions .text-link {
-      font-size: var(--type-small);
-   }
-   .work-section {
-      padding-top: 16px;
-   }
-   .section-intro {
-      display: block;
-      margin-bottom: 28px;
-   }
-   .section-intro p {
-      margin-top: 16px;
-      max-width: 30ch;
-   }
-   .featured-projects {
-      gap: 60px;
-   }
-   .project-lead .project-image {
-      aspect-ratio: 3 / 2;
-   }
-   .project-lead .project-info {
-      display: block;
-      margin-top: 24px;
-   }
-   .project-description {
-      margin-top: 20px;
-   }
-   .project-split,
-   .project-split:nth-child(3) {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      align-items: stretch;
-   }
-   .project-split .project-info {
-      gap: 0;
-   }
-   .project-stack {
-      font-size: var(--type-small);
-      margin-top: 18px;
-   }
-   .project-archive {
-      margin-top: 48px;
-   }
-   .project-archive summary {
-      font-size: var(--type-lead);
-      padding: 20px;
-      min-height: 80px;
-   }
-   .archive-list {
-      padding: 8px 20px 28px;
-   }
-   .experience-layout {
-      display: block;
-   }
-   .experience-intro p {
-      max-width: 38ch;
-      margin-top: 20px;
-   }
-   .experience-list {
-      margin-top: 40px;
-      gap: 36px;
-   }
-   .experience-topline {
-      display: block;
-   }
-   .experience-date {
-      margin-top: 8px;
-   }
-   .about-top {
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-   }
-   .about-portrait {
-      width: 100%;
-   }
-   .about-portrait img {
-      aspect-ratio: 4 / 3;
-      object-position: center 38%;
-   }
-   .about-statement {
-      font-size: var(--type-lead);
-   }
-   .about-copy h2 {
-      margin-bottom: 24px;
-   }
-   .capabilities {
-      display: block;
-      margin-top: 48px;
-   }
-   .capability-list {
-      margin-top: 24px;
-      gap: 24px;
-   }
-   .contact-inner {
-      padding-block: 60px;
-   }
-   .contact-section h2 {
-      font-size: var(--type-display);
-   }
-   .contact-bottom {
-      display: block;
-      margin-top: 28px;
-   }
-   .contact-bottom p {
-      font-size: var(--type-body);
-   }
-   .contact-bottom .button {
-      margin-top: 24px;
-   }
-   .site-footer {
-      padding-top: 40px;
-      padding-bottom: 20px;
-   }
-   .footer-wordmark {
-      font-size: var(--type-display);
-   }
-   .footer-bottom {
-      display: block;
-      margin-top: 28px;
-   }
-   .footer-links {
-      margin-top: 8px;
-      gap: 24px;
+   .site-header {
+      padding-top: 12px;
    }
 }
 
-@media (max-width: 599px) {
-   .archive-project {
-      grid-template-columns: 1fr;
-      gap: 20px;
+/* Phones: the Menu button opens the links and the theme toggle in a glass panel. Without
+   JavaScript (no data-enhanced) the links stay visible under the logo instead. */
+@media (max-width: 759px) {
+   .header-bar {
+      flex-wrap: wrap;
+      padding: 8px 8px 8px 12px;
    }
-   .archive-project img {
-      width: 100%;
+   .header-panel:not([data-enhanced]) {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      justify-content: space-between;
+   }
+   .header-panel:not([data-enhanced]) .main-nav {
+      flex-wrap: wrap;
+   }
+   .header-panel[data-enhanced] {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 24px;
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+   }
+   .header-panel[data-enhanced][data-open] {
+      display: flex;
+   }
+   .header-panel[data-enhanced] ~ .menu-toggle {
+      display: inline-flex;
+   }
+   .header-panel[data-enhanced] .main-nav {
+      flex-direction: column;
+      align-items: stretch;
+      font-size: 17px;
+   }
+   .header-panel[data-enhanced] .main-nav a {
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 16px;
+      color: var(--ink);
+   }
+   .header-panel[data-enhanced] .main-nav a[aria-current] {
+      color: var(--accent);
+   }
+   .header-panel[data-enhanced] .header-theme {
+      justify-content: space-between;
+      margin: 0;
+      padding: 8px 4px 4px 16px;
+      border-top: 1px solid var(--line);
+   }
+   .header-panel[data-enhanced] .header-theme-label {
+      display: inline;
+      color: var(--muted);
+      font-size: 15px;
+   }
+   .timeline-date {
+      flex-basis: 100%;
+   }
+   .post-row time,
+   .post-year > h2 {
+      flex-basis: 100%;
+      padding-top: 0;
    }
 }
+
 @media (prefers-reduced-motion: reduce) {
    html {
       scroll-behavior: auto;
@@ -1219,6 +1358,7 @@ details[open] .disclosure-symbol::after {
    }
 }
 
+
 /* Repository-authored writing shares the portfolio's type and color system. */
 .blog-shell {
    min-width: 0;
@@ -1230,11 +1370,6 @@ details[open] .disclosure-symbol::after {
 .blog-main:focus {
    outline: none;
 }
-.blog-intro {
-   max-width: 740px;
-   margin-bottom: 80px;
-}
-.blog-intro h1,
 .blog-not-found h1 {
    font-size: clamp(52px, 7vw, 100px);
    font-weight: 500;
@@ -1242,63 +1377,8 @@ details[open] .disclosure-symbol::after {
    line-height: 1.04;
    overflow-wrap: anywhere;
 }
-.blog-intro p {
-   max-width: 45ch;
-   margin-top: 28px;
-   color: var(--muted);
-   font-size: var(--type-lead);
-   line-height: 1.45;
-   letter-spacing: -0.025em;
-}
-.blog-post-list {
-   display: grid;
-   gap: 64px;
-   padding: 0;
-   margin: 0;
-   list-style: none;
-}
-.blog-post-card {
-   display: grid;
-   grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr);
-   gap: 48px;
-   align-items: start;
-}
-.blog-post-meta {
-   color: var(--muted);
-   font-size: var(--type-small);
-   min-width: 0;
-}
-.blog-post-meta time {
-   font-variant-numeric: tabular-nums;
-}
-.blog-topics {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 4px 16px;
-   list-style: none;
-   margin: 12px 0 0;
-   padding: 0;
-   overflow-wrap: anywhere;
-}
-.blog-post-preview,
 .blog-article-header {
    min-width: 0;
-}
-.blog-post-preview h2 {
-   font-size: clamp(30px, 3.2vw, 44px);
-   line-height: 1.15;
-   overflow-wrap: anywhere;
-}
-.blog-post-preview h2 a {
-   text-decoration: underline;
-   text-decoration-thickness: 1px;
-   text-decoration-color: transparent;
-   text-underline-offset: 6px;
-}
-.blog-post-preview p {
-   margin-top: 16px;
-   color: var(--muted);
-   overflow-wrap: anywhere;
 }
 .blog-empty {
    max-width: 740px;
@@ -1322,8 +1402,13 @@ details[open] .disclosure-symbol::after {
 }
 .blog-back-link {
    position: relative;
-   gap: 12px;
-   margin-bottom: 40px;
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   min-height: 44px;
+   margin-bottom: 24px;
+   color: var(--muted);
+   font-size: 15px;
    text-decoration: none;
 }
 .blog-back-link::after {
@@ -1344,53 +1429,91 @@ details[open] .disclosure-symbol::after {
       opacity: 1;
    }
 }
+.blog-article-header {
+   display: flex;
+   flex-direction: column;
+   gap: 20px;
+   max-width: 900px;
+}
+.article-meta {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 8px 14px;
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 13px;
+   color: var(--muted);
+}
+.article-meta time {
+   color: var(--accent);
+}
 .blog-article-header h1 {
-   font-size: clamp(40px, 5.5vw, 72px);
+   font-size: clamp(38px, 5.4vw, 72px);
    font-weight: 500;
-   line-height: 1.06;
-   letter-spacing: -0.05em;
-   margin-top: 24px;
+   line-height: 1.04;
+   letter-spacing: -0.04em;
    overflow-wrap: anywhere;
+   text-wrap: balance;
 }
 .blog-article-summary {
-   max-width: none;
-   margin-top: 28px;
-   font-size: var(--type-lead);
-   line-height: 1.45;
-   letter-spacing: -0.025em;
+   max-width: 60ch;
+   font-size: clamp(18px, 1.6vw, 21px);
+   line-height: 1.55;
    color: var(--muted);
    overflow-wrap: anywhere;
 }
-.article-body {
-   margin-top: 64px;
-   font-size: var(--type-body);
-   line-height: 1.8;
-   overflow-wrap: anywhere;
+.blog-article-header .stack-list li {
+   background: var(--glass);
+}
+/* Reading layout (specs/009-sky-redesign): "On this page" beside the post on wide screens,
+   collapsed above it on narrow ones; the post sits on a solid glass panel for long reading. */
+.article-reading-layout {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: flex-start;
+   gap: 16px 40px;
+   margin-top: 40px;
+}
+.article-column {
+   flex: 1 1 560px;
    min-width: 0;
 }
-.article-reading-layout {
-   margin-top: 64px;
+.article-panel {
+   padding: clamp(24px, 4vw, 56px);
+   border-radius: 28px;
 }
-.article-reading-layout > .article-body {
-   margin-top: 32px;
+.article-body {
+   max-width: 68ch;
+   font-size: var(--type-body);
+   line-height: 1.75;
+   overflow-wrap: anywhere;
+   min-width: 0;
 }
 .article-contents-sidebar {
    display: none;
 }
 .article-contents-compact {
-   border-block: 1px solid var(--muted);
-   padding-block: 12px;
+   flex: 1 1 100%;
+   padding: 0 20px;
+   border-radius: 20px;
+   border: 1px solid var(--line);
+   background: var(--glass);
+   -webkit-backdrop-filter: blur(16px);
+   backdrop-filter: blur(16px);
+}
+.article-contents-compact nav {
+   padding-bottom: 12px;
 }
 .article-contents-compact summary {
    display: flex;
    align-items: center;
    justify-content: space-between;
    gap: 16px;
-   min-height: 44px;
+   min-height: 52px;
    cursor: pointer;
    list-style: none;
    font-size: var(--type-small);
-   font-weight: 500;
+   font-weight: 600;
 }
 .article-contents-compact summary::-webkit-details-marker {
    display: none;
@@ -1402,14 +1525,16 @@ details[open] .disclosure-symbol::after {
    transform: rotate(180deg);
 }
 .article-contents-title {
-   margin-bottom: 16px;
-   color: var(--ink);
-   font-size: var(--type-small);
-   font-weight: 500;
+   margin-bottom: 12px;
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 12px;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   color: var(--muted);
 }
 .article-contents-list {
    display: grid;
-   gap: 4px;
+   gap: 2px;
    margin: 0;
    padding: 0;
    list-style: none;
@@ -1419,14 +1544,19 @@ details[open] .disclosure-symbol::after {
 }
 .article-contents-list a {
    display: block;
-   padding-block: 8px;
+   padding: 8px 12px;
+   border-radius: 12px;
    color: var(--muted);
-   font-size: var(--type-small);
-   line-height: 1.5;
+   font-size: 14px;
+   line-height: 1.4;
    overflow-wrap: anywhere;
    text-decoration: underline;
    text-decoration-color: transparent;
    text-underline-offset: 4px;
+}
+.article-contents-list a[aria-current] {
+   background: var(--chip);
+   color: var(--accent);
 }
 .article-contents-list a:focus-visible,
 .article-contents-list a:active {
@@ -1434,7 +1564,7 @@ details[open] .disclosure-symbol::after {
    text-decoration-color: currentColor;
 }
 .article-body :is(h2, h3, h4, h5, h6)[id] {
-   scroll-margin-top: 24px;
+   scroll-margin-top: 120px;
 }
 .article-body :is(h2, h3, h4, h5, h6)[id]:focus-visible {
    outline: 3px solid var(--accent);
@@ -1447,30 +1577,22 @@ details[open] .disclosure-symbol::after {
    }
 }
 @media (min-width: 1024px) {
-   .article-reading-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 240px;
-      gap: 48px;
-      align-items: start;
-   }
-   .article-reading-layout > .article-body {
-      grid-column: 1;
-      grid-row: 1;
-      margin-top: 0;
-   }
    .article-contents-compact {
       display: none;
    }
    .article-contents-sidebar {
       display: block;
-      grid-column: 2;
-      grid-row: 1;
+      flex: 0 0 260px;
       position: sticky;
       top: 110px;
       max-height: calc(100dvh - 142px);
       overflow-y: auto;
-      padding: 8px 8px 8px 24px;
-      border-inline-start: 1px solid var(--muted);
+      padding: 20px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
       scrollbar-width: thin;
    }
 }
@@ -1492,7 +1614,9 @@ details[open] .disclosure-symbol::after {
    text-wrap: balance;
 }
 .article-body h2 {
-   font-size: clamp(30px, 3vw, 40px);
+   font-size: clamp(24px, 2.4vw, 30px);
+   font-weight: 600;
+   letter-spacing: -0.025em;
 }
 .article-body h3 {
    font-size: var(--type-lead);
@@ -1534,8 +1658,11 @@ details[open] .disclosure-symbol::after {
    margin-block: 32px;
 }
 .article-body pre {
-   padding: 24px;
-   background: var(--surface);
+   padding: 20px 24px;
+   border: 1px solid var(--line);
+   border-radius: 16px;
+   background: var(--panel);
+   font-family: var(--font-mono), ui-monospace, monospace;
    max-width: 100%;
    min-width: 0;
    overflow-x: auto;
@@ -1552,8 +1679,10 @@ details[open] .disclosure-symbol::after {
    white-space: pre;
 }
 .article-body :not(pre) > code {
-   padding: 2px 5px;
-   background: var(--surface);
+   padding: 2px 6px;
+   border-radius: 6px;
+   background: var(--chip);
+   font-family: var(--font-mono), ui-monospace, monospace;
    font-size: 0.9em;
    overflow-wrap: anywhere;
 }
@@ -1563,8 +1692,8 @@ details[open] .disclosure-symbol::after {
 }
 .article-body blockquote {
    margin-inline: 0;
-   padding-left: 24px;
-   border-left: 2px solid var(--accent);
+   padding-left: 20px;
+   border-left: 3px solid var(--accent);
    color: var(--muted);
 }
 .blog-not-found p {
@@ -1578,376 +1707,93 @@ details[open] .disclosure-symbol::after {
    margin-top: 24px;
 }
 
-@media (hover: hover) {
-   .blog-post-preview h2 a:hover {
-      color: var(--accent);
-      text-decoration-color: currentColor;
-   }
-}
-
 @media (max-width: 767px) {
-   .main-nav {
-      flex-wrap: wrap;
-      row-gap: 0;
-   }
    .blog-main {
       padding-block: 48px 72px;
    }
-   .blog-intro {
-      margin-bottom: 48px;
-   }
-   .blog-intro p {
-      margin-top: 24px;
-   }
-   .blog-post-list {
-      gap: 48px;
-   }
-   .blog-post-card {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
-   }
-   .blog-post-meta {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px 20px;
-   }
-   .blog-topics {
-      margin-top: 0;
-   }
-   .blog-back-link {
-      margin-bottom: 32px;
-   }
-   .blog-article-summary {
-      margin-top: 24px;
-   }
    .article-reading-layout {
-      margin-top: 48px;
-   }
-   .article-body {
-      margin-top: 48px;
+      margin-top: 32px;
    }
    .article-body pre {
       padding: 20px;
    }
 }
 
-/*
- * Seasonal ambient layer (specs/003-seasonal-theme, FR-011 to FR-013).
- * Decorative, aria-hidden, server-rendered spans animated with transform and
- * opacity only. It sits at z-index -1 in the root stacking context: above the
- * canvas (body's ground colour propagates there) and below every in-flow box,
- * so opaque sections and the sticky header cover it. Group opacity caps the
- * whole layer (0.12 light, 0.22 dark) so overlapping particles never compound;
- * at those caps accent, ink, and muted text over a particle stay at or above 4.5:1.
- */
-.season-ambient {
-   display: none;
-   position: fixed;
-   inset: 0;
-   z-index: -1;
-   overflow: hidden;
-   pointer-events: none;
-   contain: strict;
-   /* Light theme needs a stronger particle to register on a near-white ground. Text directly behind a
-      particle stays at least 3.4:1 (body ink at least 8.9:1); see specs/003-seasonal-theme/quickstart.md. */
-   opacity: 0.3;
-   /* Particle size is the same in both themes (1.5x the base size). */
-   --grow: 1.5;
+/* After a post: previous, next and all posts. */
+.post-nav {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12px;
+   margin-top: 24px;
 }
-.dark .season-ambient {
-   opacity: 0.22;
+.post-nav-card {
+   flex: 1 1 280px;
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   gap: 6px;
+   min-height: 88px;
+   padding: 20px 24px;
+   border-radius: 24px;
 }
-[data-season] .season-ambient {
-   display: block;
+.post-nav-all {
+   flex: 0 1 240px;
 }
-.season-ambient span {
-   position: absolute;
-   top: 0;
-   left: var(--x);
-   display: block;
-   width: calc(6px * var(--s) * var(--grow, 1));
-   height: calc(6px * var(--s) * var(--grow, 1));
-   border-radius: 50%;
-   background: var(--accent);
-   opacity: 0;
-   will-change: transform, opacity;
-   animation-duration: calc(var(--speed, 20s) * var(--d));
-   animation-delay: calc(var(--speed, 20s) * var(--delay) * -1);
-   animation-iteration-count: infinite;
-   animation-timing-function: linear;
+.post-nav-card span {
+   font-family: var(--font-mono), ui-monospace, monospace;
+   font-size: 12px;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--muted);
 }
-.season-ambient span:nth-child(1) {
-   --x: 4%;
-   --y: 12%;
-   --d: 1.0;
-   --delay: 0.0;
-   --s: 1.0;
-   --sway: 40px;
+.post-nav-card strong {
+   font-size: 18px;
+   font-weight: 600;
+   line-height: 1.35;
 }
-.season-ambient span:nth-child(2) {
-   --x: 61%;
-   --y: 38%;
-   --d: 0.85;
-   --delay: 0.55;
-   --s: 0.7;
-   --sway: -30px;
-}
-.season-ambient span:nth-child(3) {
-   --x: 23%;
-   --y: 64%;
-   --d: 1.15;
-   --delay: 0.2;
-   --s: 1.3;
-   --sway: 60px;
-}
-.season-ambient span:nth-child(4) {
-   --x: 88%;
-   --y: 22%;
-   --d: 0.95;
-   --delay: 0.8;
-   --s: 0.85;
-   --sway: -50px;
-}
-.season-ambient span:nth-child(5) {
-   --x: 40%;
-   --y: 80%;
-   --d: 1.1;
-   --delay: 0.35;
-   --s: 1.1;
-   --sway: 20px;
-}
-.season-ambient span:nth-child(6) {
-   --x: 12%;
-   --y: 50%;
-   --d: 0.9;
-   --delay: 0.65;
-   --s: 0.6;
-   --sway: -60px;
-}
-.season-ambient span:nth-child(7) {
-   --x: 75%;
-   --y: 30%;
-   --d: 1.2;
-   --delay: 0.1;
-   --s: 1.2;
-   --sway: 35px;
-}
-.season-ambient span:nth-child(8) {
-   --x: 52%;
-   --y: 70%;
-   --d: 0.8;
-   --delay: 0.9;
-   --s: 0.9;
-   --sway: -25px;
-}
-.season-ambient span:nth-child(9) {
-   --x: 95%;
-   --y: 8%;
-   --d: 1.05;
-   --delay: 0.45;
-   --s: 0.75;
-   --sway: 55px;
-}
-.season-ambient span:nth-child(10) {
-   --x: 31%;
-   --y: 58%;
-   --d: 0.92;
-   --delay: 0.25;
-   --s: 1.25;
-   --sway: -45px;
-}
-.season-ambient span:nth-child(11) {
-   --x: 67%;
-   --y: 44%;
-   --d: 1.12;
-   --delay: 0.7;
-   --s: 0.8;
-   --sway: 25px;
-}
-.season-ambient span:nth-child(12) {
-   --x: 8%;
-   --y: 90%;
-   --d: 0.88;
-   --delay: 0.05;
-   --s: 1.05;
-   --sway: -35px;
-}
-.season-ambient span:nth-child(13) {
-   --x: 47%;
-   --y: 18%;
-   --d: 1.0;
-   --delay: 0.6;
-   --s: 0.65;
-   --sway: 50px;
-}
-.season-ambient span:nth-child(14) {
-   --x: 82%;
-   --y: 76%;
-   --d: 0.83;
-   --delay: 0.3;
-   --s: 1.15;
-   --sway: -20px;
-}
-.season-ambient span:nth-child(15) {
-   --x: 19%;
-   --y: 34%;
-   --d: 1.18;
-   --delay: 0.85;
-   --s: 0.95;
-   --sway: 45px;
-}
-.season-ambient span:nth-child(16) {
-   --x: 57%;
-   --y: 62%;
-   --d: 0.97;
-   --delay: 0.15;
-   --s: 0.7;
-   --sway: -55px;
-}
-.season-ambient span:nth-child(17) {
-   --x: 36%;
-   --y: 26%;
-   --d: 1.08;
-   --delay: 0.5;
-   --s: 1.0;
-   --sway: 30px;
-}
-.season-ambient span:nth-child(18) {
-   --x: 72%;
-   --y: 86%;
-   --d: 0.9;
-   --delay: 0.75;
-   --s: 1.2;
-   --sway: -40px;
-}
-[data-season="spring"] .season-ambient span {
-   --speed: 20s;
-   --spin: 320deg;
-   width: calc(10px * var(--s) * var(--grow, 1));
-   height: calc(7px * var(--s) * var(--grow, 1));
-   border-radius: 80% 0 80% 0;
-   animation-name: season-fall;
-}
-[data-season="summer"] .season-ambient span {
-   --speed: 28s;
-   top: 100%;
-   width: calc(5px * var(--s) * var(--grow, 1));
-   height: calc(5px * var(--s) * var(--grow, 1));
-   animation-name: season-rise;
-   animation-timing-function: ease-in-out;
-}
-[data-season="autumn"] .season-ambient span {
-   --speed: 15s;
-   --spin: 540deg;
-   width: calc(12px * var(--s) * var(--grow, 1));
-   height: calc(8px * var(--s) * var(--grow, 1));
-   border-radius: 0 85% 0 85%;
-   animation-name: season-fall;
-}
-[data-season="winter"] .season-ambient span {
-   --speed: 16s;
-   --spin: 0deg;
-   width: calc(5px * var(--s) * var(--grow, 1));
-   height: calc(5px * var(--s) * var(--grow, 1));
-   animation-name: season-fall;
-}
-[data-season="wet"] .season-ambient span {
-   --speed: 1.6s;
-   left: calc(var(--x) + 12%);
-   width: 1.5px;
-   height: calc(22px * var(--s) * var(--grow, 1));
-   border-radius: 1px;
-   animation-name: season-rain;
-}
-[data-season="dry"] .season-ambient span {
-   --speed: 38s;
-   top: var(--y);
-   left: 0;
-   width: calc(4px * var(--s) * var(--grow, 1));
-   height: calc(4px * var(--s) * var(--grow, 1));
-   animation-name: season-drift;
-   animation-timing-function: ease-in-out;
-}
-@keyframes season-fall {
-   0% {
-      transform: translate3d(0, -8vh, 0) rotate(0deg);
-      opacity: 0;
+@media (hover: hover) {
+   .post-nav-card:hover {
+      border-color: var(--line-strong);
    }
-   10%,
-   85% {
-      opacity: 1;
-   }
-   50% {
-      transform: translate3d(calc(var(--sway) * -1), 50vh, 0)
-         rotate(calc(var(--spin) / 2));
-   }
-   100% {
-      transform: translate3d(var(--sway), 108vh, 0) rotate(var(--spin));
-      opacity: 0;
-   }
-}
-@keyframes season-rise {
-   0% {
-      transform: translate3d(0, 0, 0);
-      opacity: 0;
-   }
-   20%,
-   75% {
-      opacity: 1;
-   }
-   50% {
-      transform: translate3d(var(--sway), -55vh, 0);
-   }
-   100% {
-      transform: translate3d(calc(var(--sway) * -1), -108vh, 0);
-      opacity: 0;
-   }
-}
-@keyframes season-rain {
-   0% {
-      transform: translate3d(0, -10vh, 0) rotate(14deg);
-      opacity: 0;
-   }
-   10%,
-   90% {
-      opacity: 1;
-   }
-   100% {
-      transform: translate3d(-28vh, 110vh, 0) rotate(14deg);
-      opacity: 0;
-   }
-}
-@keyframes season-drift {
-   0% {
-      transform: translate3d(-4vw, 0, 0);
-      opacity: 0;
-   }
-   15%,
-   85% {
-      opacity: 1;
-   }
-   50% {
-      transform: translate3d(50vw, var(--sway), 0);
-   }
-   100% {
-      transform: translate3d(104vw, 0, 0);
-      opacity: 0;
-   }
-}
-@media (max-width: 767px) {
-   .season-ambient span:nth-child(n + 11) {
-      display: none;
-   }
-}
-@media (prefers-reduced-motion: reduce) {
-   .season-ambient,
-   [data-season] .season-ambient {
-      display: none;
+   .post-nav-card:hover strong,
+   .blog-back-link:hover {
+      color: var(--accent);
    }
 }
 
-/* Circle-reveal theme/season transition (specs/005-theme-transition): replace the default
+/*
+ * Three.js sky behind the home page (specs/008-threejs-background).
+ * Fixed at z-index -3 in the root stacking context, behind every glass surface. The gradients are the no-JS / no-WebGL sky; the canvas fades
+ * in over them after its first frame.
+ */
+.sky-background {
+   position: fixed;
+   inset: 0;
+   z-index: -3;
+   overflow: hidden;
+   pointer-events: none;
+   background:
+      radial-gradient(ellipse 70% 60% at 92% 0%, rgba(255, 236, 186, 0.75) 0%, rgba(252, 240, 206, 0.35) 35%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 0% 100%, rgba(205, 228, 210, 0.55), transparent 70%),
+      linear-gradient(200deg, #faf8ee 0%, #f5f6f1 45%, #eef3ec 100%);
+}
+.dark .sky-background {
+   background:
+      radial-gradient(ellipse 55% 45% at 78% 25%, rgba(18, 56, 40, 0.8), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 15% 80%, rgba(12, 44, 44, 0.7), transparent 70%),
+      linear-gradient(180deg, #08110e 0%, #0c1512 100%);
+}
+.sky-background canvas {
+   display: block;
+   width: 100%;
+   height: 100%;
+   opacity: 0;
+   transition: opacity 700ms var(--ease-out);
+}
+.sky-background[data-ready] canvas {
+   opacity: 1;
+}
+/* Circle-reveal theme transition (specs/005-theme-transition): replace the default
    crossfade with the clip-path animation started in app/components/theme-transition.ts. */
 ::view-transition-old(root),
 ::view-transition-new(root) {

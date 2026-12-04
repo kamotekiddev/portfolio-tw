@@ -13,13 +13,13 @@ export default function PageMotion() {
       const controls: Array<ReturnType<typeof animate>> = [];
       const ease = [0.22, 1, 0.36, 1] as const;
       document
-         .querySelectorAll<HTMLElement>(".hero-line > span")
+         .querySelectorAll<HTMLElement>(".hero-copy > *, .now-card")
          .forEach((element, index) => {
             controls.push(
                animate(
                   element,
-                  { y: ["104%", "0%"] },
-                  { duration: 0.85, delay: index * 0.11, ease }
+                  { y: [16, 0], opacity: [0.6, 1] },
+                  { duration: 0.7, delay: index * 0.06, ease }
                )
             );
          });
@@ -30,7 +30,7 @@ export default function PageMotion() {
                if (!entry.isIntersecting) return;
                const element = entry.target as HTMLElement;
                const picture = element.matches(
-                  ".project-image, .about-portrait"
+                  ".project-image, .project-diagram, .about-portrait"
                );
                controls.push(
                   animate(
@@ -49,7 +49,7 @@ export default function PageMotion() {
 
       document
          .querySelectorAll(
-            ".hero-intro, .hero-actions, .section-intro > *, .project-image, .project-title-block, .project-description, .experience-intro, .experience-item, .about-portrait, .about-copy > *, .capabilities > h3, .capability-list > div, .contact-inner > h2, .contact-bottom > *, .footer-wordmark"
+            ".section-head > *, .project-image, .project-diagram, .project-info, .timeline-item, .about-portrait, .about-copy > *, .skills > h3, .skill-card, .post-card, .contact-panel"
          )
          .forEach((element) => observer.observe(element));
 
