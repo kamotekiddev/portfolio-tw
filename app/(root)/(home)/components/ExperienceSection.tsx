@@ -4,55 +4,50 @@ export default function ExperienceSection() {
    return (
       <section
          id="experience"
-         className="experience-section section-space"
+         className="experience-section content-width"
          aria-labelledby="experience-heading"
       >
-         <div className="content-width experience-layout">
-            <div className="experience-intro">
-               <h2 id="experience-heading">Experience</h2>
-               <p>
-                  I turn product requirements into application features, work
-                  through technical problems, and improve existing systems. My
-                  work brings together implementation, integration, testing, and
-                  ongoing maintenance as requirements evolve.
-               </p>
-            </div>
-            <div className="experience-list">
-               {experiences.map((experience) => (
-                  <article
-                     className="experience-item"
-                     key={`${experience.company.name}-${experience.title}`}
-                  >
-                     <div className="experience-topline">
-                        <h3>
-                           {experience.company.link ? (
-                              <a
-                                 className="text-link"
-                                 href={experience.company.link}
-                                 target="_blank"
-                                 rel="noopener noreferrer"
-                              >
-                                 {experience.company.name}
-                              </a>
-                           ) : (
-                              experience.company.name
-                           )}
-                        </h3>
-                        <p className="experience-date">{experience.datetime}</p>
-                     </div>
-                     <p className="experience-role">
-                        {experience.title}
-                        {experience.engagement && ` · ${experience.engagement}`}
-                     </p>
-                     <ul>
-                        {experience.responsibilities.map((item) => (
-                           <li key={item}>{item}</li>
-                        ))}
-                     </ul>
-                  </article>
-               ))}
+         <div className="section-head">
+            <div>
+               <p className="kicker kicker-accent">02 — Experience</p>
+               <h2 id="experience-heading">Where I’ve worked</h2>
             </div>
          </div>
+         <ol className="timeline glass">
+            {experiences.map((experience) => (
+               <li
+                  className="timeline-item"
+                  key={`${experience.company.name}-${experience.datetime}`}
+               >
+                  <p
+                     className="timeline-date"
+                     data-current={experience.datetime.includes("Present") ? "true" : undefined}
+                  >
+                     {experience.datetime}
+                  </p>
+                  <div className="timeline-role">
+                     <h3>{experience.title}</h3>
+                     <p>
+                        {experience.company.link ? (
+                           <a
+                              href={experience.company.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                           >
+                              {experience.company.name}
+                           </a>
+                        ) : (
+                           experience.company.name
+                        )}
+                        {experience.engagement && ` · ${experience.engagement}`}
+                     </p>
+                  </div>
+                  <p className="timeline-summary">
+                     {experience.summary ?? experience.responsibilities[0]}
+                  </p>
+               </li>
+            ))}
+         </ol>
       </section>
    );
 }

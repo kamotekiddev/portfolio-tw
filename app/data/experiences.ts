@@ -2,6 +2,8 @@ const experiences: Experience[] = [
    {
       title: "Software Engineer",
       datetime: "Aug 2025 – Present",
+      summary:
+         "Work with stakeholders to gather requirements, evaluate technical approaches, and build and maintain features as needs evolve.",
       company: {
          name: "DXC Technology",
       },
@@ -15,6 +17,8 @@ const experiences: Experience[] = [
    {
       title: "Software Developer",
       datetime: "Dec 2024 – Present",
+      summary:
+         "Turn client workflows into practical tasks, build features and integrations, and refine delivered software as needs change.",
       company: {
          name: "Freelance",
       },
@@ -29,6 +33,8 @@ const experiences: Experience[] = [
    {
       title: "Software Developer",
       datetime: "Feb 2024 – Jan 2025",
+      summary:
+         "Implemented features, modernized legacy code incrementally, and diagnosed defects across application logic and service integrations.",
       company: {
          name: "Questronix Corporation",
          link: "https://questronix.com.ph/",
@@ -43,6 +49,8 @@ const experiences: Experience[] = [
    {
       title: "Software Developer",
       datetime: "Apr 2022 – Jan 2024",
+      summary:
+         "Developed features for client and internal products, connected workflows to APIs, and reproduced, debugged, and tested fixes for reported issues.",
       company: {
          name: "Kabootek PH",
       },

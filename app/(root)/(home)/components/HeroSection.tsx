@@ -1,31 +1,42 @@
+import Link from "next/link";
 import { FiArrowDownRight } from "react-icons/fi";
 import { contactLinks } from "@/data/social-links";
+import experiences from "@/data/experiences";
+import projects from "@/data/projects";
+import { getPublishedPosts } from "@/data/blog";
 
 export default function HeroSection() {
+   const role = experiences[0];
+   const since = role.datetime.split("–")[0].trim();
+   const building = projects
+      .filter((project) => project.featuredOrder !== undefined)
+      .sort((a, b) => a.featuredOrder! - b.featuredOrder!)
+      .map((project) => project.projectTitle);
+   const latest = getPublishedPosts()[0];
+
    return (
       <section className="hero content-width" aria-labelledby="hero-heading">
-         <h1 id="hero-heading" className="hero-heading">
-            <span className="hero-line">
-               <span>Software</span>
-            </span>{" "}
-            <span className="hero-line">
-               <span>Engineer</span>
-            </span>
-         </h1>
-         <div className="hero-bottom">
+         <div className="hero-copy">
+            <p className="status-chip">
+               <span className="status-dot" aria-hidden="true" />
+               Open to software engineering roles
+            </p>
+            <p className="kicker">Joshua Dela Cruz · Software Engineer</p>
+            <h1 id="hero-heading" className="hero-heading">
+               I design systems and build apps.
+            </h1>
             <p className="hero-intro">
-               I’m Joshua Dela Cruz, a software engineer who enjoys designing
-               systems and building applications. I build across the frontend
-               and backend, compare technical approaches, and explore how AI can
-               support both products and the development process.
+               Based in Metro Manila, I build across the frontend and backend,
+               compare technical approaches, and explore how AI can support both
+               products and the development process.
             </p>
             <div className="hero-actions">
-               <a className="button" href="#work">
+               <a className="btn btn-primary" href="#work">
                   Explore my work{" "}
                   <FiArrowDownRight aria-hidden="true" focusable="false" />
                </a>
                <a
-                  className="text-link"
+                  className="btn btn-ghost"
                   href={contactLinks.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -34,6 +45,38 @@ export default function HeroSection() {
                </a>
             </div>
          </div>
+         <aside className="now-card glass" aria-labelledby="now-heading">
+            <h2 id="now-heading" className="kicker">
+               Now
+            </h2>
+            <ul>
+               <li>
+                  <strong>
+                     {role.title} at {role.company.name}
+                  </strong>
+                  <span>Since {since}</span>
+               </li>
+               {building.length > 0 && (
+                  <li>
+                     <strong>Building {building.join(" and ")}</strong>
+                     <span>
+                        {building.length === 2
+                           ? "Two marketplaces, both in development"
+                           : "In development"}
+                     </span>
+                  </li>
+               )}
+               {latest && (
+                  <li>
+                     <strong>Writing about AI-assisted development</strong>
+                     <span>
+                        Latest:{" "}
+                        <Link href={`/blog/${latest.slug}`}>{latest.title}</Link>
+                     </span>
+                  </li>
+               )}
+            </ul>
+         </aside>
       </section>
    );
 }

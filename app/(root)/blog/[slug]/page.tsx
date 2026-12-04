@@ -4,12 +4,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedPostBySlug, getPublishedPosts } from "@/data/blog";
 import { getArticleSections } from "@/data/article-headings";
+import { formatShortDate } from "@/data/format-date";
 import ArticleContents from "../components/ArticleContents";
 import ArticleBody from "../components/ArticleBody";
-import PostMeta from "../components/PostMeta";
+import ArticleSectionSpy from "../components/ArticleSectionSpy";
+import PostNav from "../components/PostNav";
 import { blogMetadata } from "../metadata";
 
 type ArticlePageProps = { params: Promise<{ slug: string }> };
+
+/** Reading speed used for the "min read" label. */
+const WORDS_PER_MINUTE = 200;
 
 export const dynamicParams = false;
 
@@ -38,26 +43,48 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
    if (!post) notFound();
 
    const headings = getArticleSections(post.body);
+   const words = post.body.split(/\s+/).filter(Boolean).length;
+   const minutes = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+
+   // Posts are newest first: the previous (older) post follows this one in the list.
+   const posts = getPublishedPosts();
+   const index = posts.findIndex((entry) => entry.slug === post.slug);
+   const previous = index >= 0 ? posts[index + 1] : undefined;
+   const next = index > 0 ? posts[index - 1] : undefined;
 
    return (
       <main id="main-content" tabIndex={-1} className="blog-main content-width">
          <article className="blog-article">
-            <Link className="text-link blog-back-link" href="/blog">
+            <Link className="blog-back-link" href="/blog">
                <FiArrowLeft aria-hidden="true" focusable="false" /> Back to blog
             </Link>
             <header className="blog-article-header">
-               <PostMeta
-                  publishedAt={post.publishedAt}
-                  topics={post.topics}
-               />
+               <p className="article-meta">
+                  <time dateTime={post.publishedAt}>{formatShortDate(post.publishedAt)}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{minutes} min read</span>
+               </p>
                <h1>{post.title}</h1>
                <p className="blog-article-summary">{post.summary}</p>
+               {post.topics && post.topics.length > 0 && (
+                  <ul className="stack-list" aria-label="Topics">
+                     {post.topics.map((topic) => (
+                        <li key={topic}>{topic}</li>
+                     ))}
+                  </ul>
+               )}
             </header>
-            <div className={headings.length ? "article-reading-layout" : undefined}>
+            <div className="article-reading-layout">
                <ArticleContents headings={headings} />
-               <ArticleBody body={post.body} />
+               <div className="article-column">
+                  <div className="article-panel glass-strong">
+                     <ArticleBody body={post.body} />
+                  </div>
+               </div>
             </div>
          </article>
+         <PostNav previous={previous} next={next} />
+         {headings.length > 0 && <ArticleSectionSpy ids={headings.map(({ id }) => id)} />}
       </main>
    );
 }

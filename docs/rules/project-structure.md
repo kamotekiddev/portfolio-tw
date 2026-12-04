@@ -27,7 +27,7 @@ app/
                                 (`ThemeToggle.tsx`), motion,
                                 circle-reveal theme transition helper (`theme-transition.ts`),
                                 header nav with current-item highlight (`MainNav.tsx`),
-                                Three.js home sky (`SkyBackground.tsx`, `sky-scene.ts`)
+                                Three.js sky (`SkyBackground.tsx`, `sky-scene.ts`), phone menu (`MobileMenu.tsx`)
   context/                      Theme provider wrapper
   data/                         Editable portfolio data, time-of-day theme schedule
                                 (`theme-schedule.ts`), and server-only blog adapter

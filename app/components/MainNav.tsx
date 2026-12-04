@@ -132,9 +132,7 @@ export default function MainNav({ current }: { current?: "home" | "blog" }) {
 
    const currentSection = isHome ? (pinned ?? section) : null;
 
-   return (
-      <nav aria-label="Main navigation" className="main-nav">
-         {SECTIONS.map(({ id, label }) => (
+   const link = ({ id, label }: (typeof SECTIONS)[number]) => (
             <Link
                key={id}
                href={`/#${id}`}
@@ -154,13 +152,19 @@ export default function MainNav({ current }: { current?: "home" | "blog" }) {
             >
                {label}
             </Link>
-         ))}
+   );
+
+   // Order: Work, Experience, About, Blog, Contact (specs/009-sky-redesign).
+   return (
+      <nav aria-label="Main navigation" className="main-nav">
+         {SECTIONS.filter(({ id }) => id !== "contact").map(link)}
          <Link
             href="/blog"
             aria-current={current === "blog" ? "page" : undefined}
          >
             Blog
          </Link>
+         {SECTIONS.filter(({ id }) => id === "contact").map(link)}
       </nav>
    );
 }

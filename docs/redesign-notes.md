@@ -92,3 +92,7 @@ Ambient effects, tinted with the season accent at a capped layer opacity (0.30 l
 ## Automatic theme by time of day (2026-11-11)
 
 Deliberate change to the dark default (spec `specs/004-auto-theme-by-time`): with JavaScript, first-time visitors get Auto, which shows the light theme from 06:00 to 18:00 device time and dark otherwise, and switches live at the boundary. The header toggle flips to the opposite theme (a persisted manual Light or Dark, `theme-mode`), and pressing again, landing on the time-of-day theme, returns to Auto (amended 2026-11-11, replacing the Auto, Light, Dark cycle); an earlier explicit light or dark choice is kept. Dark remains the no-JavaScript fallback. Palettes and seasonal tokens are unchanged.
+
+## Sky redesign (2026-12-04)
+
+Owner-approved redesign (spec `specs/009-sky-redesign`), replacing the large editorial type: a floating glass header, calmer headings (hero: "I design systems and build apps."), frosted glass panels over the Three.js sky, Geist Mono for small labels, Projects right after the hero, a blog teaser on the home page, and a filterable blog index. Emerald stays the accent; light-mode muted text darkens to `#4a5952` for contrast on glass.

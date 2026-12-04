@@ -1,7 +1,7 @@
 import { FiArrowUpRight } from "react-icons/fi";
 import Link from "next/link";
 import { getPublishedPosts } from "@/data/blog";
-import PostMeta from "./components/PostMeta";
+import BlogIndex from "./components/BlogIndex";
 import { blogMetadata } from "./metadata";
 
 export const metadata = blogMetadata({
@@ -15,39 +15,31 @@ export default function BlogPage() {
    const posts = getPublishedPosts();
 
    return (
-      <main
-         id="main-content"
-         tabIndex={-1}
-         className="blog-main blog-index content-width"
-      >
+      <main id="main-content" tabIndex={-1} className="blog-main content-width">
          <header className="blog-intro">
-            <h1>Blog</h1>
+            <div>
+               <p className="kicker kicker-accent">
+                  Blog · {posts.length} {posts.length === 1 ? "post" : "posts"}
+               </p>
+               <h1>Notes from the work</h1>
+            </div>
             <p>
                What I’m learning, how I build my projects, and the problems I work
                through along the way.
             </p>
          </header>
          {posts.length > 0 ? (
-            <ul className="blog-post-list">
-               {posts.map((post) => (
-                  <li key={post.slug}>
-                     <article className="blog-post-card">
-                        <PostMeta
-                           publishedAt={post.publishedAt}
-                           topics={post.topics}
-                        />
-                        <div className="blog-post-preview">
-                           <h2>
-                              <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-                           </h2>
-                           <p>{post.summary}</p>
-                        </div>
-                     </article>
-                  </li>
-               ))}
-            </ul>
+            <BlogIndex
+               posts={posts.map(({ title, slug, summary, publishedAt, topics }) => ({
+                  title,
+                  slug,
+                  summary,
+                  publishedAt,
+                  topics,
+               }))}
+            />
          ) : (
-            <section className="blog-empty" aria-labelledby="empty-blog-title">
+            <section className="blog-empty glass" aria-labelledby="empty-blog-title">
                <h2 id="empty-blog-title">No published entries yet.</h2>
                <p>This is where I’ll share my writing as it’s ready.</p>
                <Link className="text-link" href="/">

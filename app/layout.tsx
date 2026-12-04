@@ -1,10 +1,15 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import ThemeProvider from "./context/ThemeProvider";
-import { Geist } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { themeInitScript } from "./data/theme-schedule";
 
 const geist = Geist({ subsets: ["latin"], display: "swap" });
+const geistMono = Geist_Mono({
+   subsets: ["latin"],
+   display: "swap",
+   variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
    metadataBase: new URL(
@@ -47,7 +52,7 @@ export default function RootLayout({
 }) {
    return (
       <html lang="en" className="dark" suppressHydrationWarning>
-         <body className={geist.className}>
+         <body className={`${geist.className} ${geistMono.variable}`}>
             {/* Resolves the theme mode and writes next-themes' "theme" key before
                 its pre-paint script (rendered by ThemeProvider below) runs. */}
             <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
