@@ -623,6 +623,32 @@ img {
    text-decoration-color: var(--line-strong);
    text-underline-offset: 4px;
 }
+/* Tablet: the card wraps under the hero copy (below ~980px). Rather than a 420px card
+   with empty space beside it, span the row and set the three items side by side. */
+@media (min-width: 640px) and (max-width: 979px) {
+   .now-card {
+      flex-basis: 100%;
+      max-width: none;
+   }
+   .now-card ul {
+      flex-direction: row;
+   }
+   .now-card li {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 20px;
+   }
+   .now-card li + li {
+      border-top: 0;
+      border-left: 1px solid var(--line);
+   }
+   .now-card li:first-child {
+      padding-left: 0;
+   }
+   .now-card li:last-child {
+      padding-right: 0;
+   }
+}
 
 /* Projects */
 .project-list {
