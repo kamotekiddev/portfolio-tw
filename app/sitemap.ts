@@ -1,22 +1,19 @@
 import type { MetadataRoute } from "next";
 import { getPublishedPosts } from "@/data/blog";
+import { absoluteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-   const origin =
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL
-         ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-         : "http://localhost:3000");
-   const routes: MetadataRoute.Sitemap = [
-      { url: new URL("/", origin).toString() },
-      { url: new URL("/blog", origin).toString() },
-   ];
+   const posts = getPublishedPosts();
+   const latest = posts[0]?.publishedAt;
 
    return [
-      ...routes,
-      ...getPublishedPosts().map((post) => ({
-         url: new URL(`/blog/${post.slug}`, origin).toString(),
+      { url: absoluteUrl("/"), lastModified: latest, changeFrequency: "monthly", priority: 1 },
+      { url: absoluteUrl("/blog"), lastModified: latest, changeFrequency: "weekly", priority: 0.8 },
+      ...posts.map((post) => ({
+         url: absoluteUrl(`/blog/${post.slug}`),
          lastModified: post.publishedAt,
+         changeFrequency: "yearly" as const,
+         priority: 0.6,
       })),
    ];
 }
