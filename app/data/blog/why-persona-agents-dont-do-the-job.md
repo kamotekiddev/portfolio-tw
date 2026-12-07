@@ -1,7 +1,7 @@
 ---json
 {
   "title": "Why Persona Agents Don't Do the Job",
-  "slug": "why-persona-agents-are-bullshit",
+  "slug": "why-persona-agents-dont-do-the-job",
   "summary": "Naming an agent and giving it a personality changes how it talks. The name does not do the job. The useful part is the assignment, the boundary, and the check.",
   "publishedAt": "2026-12-02",
   "status": "published",
