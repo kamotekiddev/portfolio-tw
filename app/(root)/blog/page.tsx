@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getPublishedPosts } from "@/data/blog";
 import BlogIndex from "./components/BlogIndex";
 import { blogMetadata } from "./metadata";
+import JsonLd from "@/components/JsonLd";
+import { blogJsonLd } from "@/lib/site";
 
 export const metadata = blogMetadata({
    title: "Blog — Joshua Dela Cruz",
@@ -16,6 +18,7 @@ export default function BlogPage() {
 
    return (
       <main id="main-content" tabIndex={-1} className="blog-main content-width">
+         <JsonLd data={blogJsonLd(posts)} />
          <header className="blog-intro">
             <div>
                <p className="kicker kicker-accent">

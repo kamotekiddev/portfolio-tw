@@ -1,5 +1,6 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { site, siteUrl } from "./lib/site";
 import ThemeProvider from "./context/ThemeProvider";
 import { Geist, Geist_Mono } from "next/font/google";
 import { themeInitScript } from "./data/theme-schedule";
@@ -12,20 +13,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-   metadataBase: new URL(
-      process.env.NEXT_PUBLIC_SITE_URL ||
-         (process.env.VERCEL_PROJECT_PRODUCTION_URL
-            ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-            : "http://localhost:3000")
-   ),
-   title: "Joshua Dela Cruz — Software Engineer",
-   description:
-      "Joshua Dela Cruz, software engineer in Metro Manila. Full-stack development with Next.js, .NET, Node.js, and PostgreSQL, plus AI exploration.",
-   alternates: { canonical: "/" },
+   metadataBase: new URL(siteUrl),
+   title: site.title,
+   description: site.description,
+   applicationName: site.name,
+   authors: [{ name: site.name, url: siteUrl }],
+   creator: site.name,
+   alternates: {
+      types: { "application/rss+xml": [{ url: "/rss.xml", title: `Blog — ${site.name}` }] },
+   },
    openGraph: {
-      title: "Joshua Dela Cruz — Software Engineer",
-      description:
-         "Joshua Dela Cruz, software engineer in Metro Manila. Full-stack development with Next.js, .NET, Node.js, and PostgreSQL, plus AI exploration.",
+      title: site.title,
+      description: site.description,
+      url: "/",
+      siteName: site.name,
+      locale: site.locale,
       type: "website",
       images: [
          {
@@ -38,11 +40,14 @@ export const metadata: Metadata = {
    },
    twitter: {
       card: "summary_large_image",
-      title: "Joshua Dela Cruz — Software Engineer",
-      description:
-         "Joshua Dela Cruz, software engineer in Metro Manila. Full-stack development with Next.js, .NET, Node.js, and PostgreSQL, plus AI exploration.",
+      title: site.title,
+      description: site.description,
       images: ["/social-preview"],
    },
+};
+
+export const viewport: Viewport = {
+   themeColor: site.themeColor,
 };
 
 export default function RootLayout({
