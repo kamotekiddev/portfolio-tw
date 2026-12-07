@@ -10,11 +10,11 @@ import ArticleBody from "../components/ArticleBody";
 import ArticleSectionSpy from "../components/ArticleSectionSpy";
 import PostNav from "../components/PostNav";
 import { blogMetadata } from "../metadata";
+import JsonLd from "@/components/JsonLd";
+import { articleJsonLd } from "@/lib/site";
+import { readingMinutes, wordCount } from "@/data/reading-time";
 
 type ArticlePageProps = { params: Promise<{ slug: string }> };
-
-/** Reading speed used for the "min read" label. */
-const WORDS_PER_MINUTE = 200;
 
 export const dynamicParams = false;
 
@@ -35,6 +35,9 @@ export async function generateMetadata({
       description: post.summary,
       path: `/blog/${post.slug}`,
       publishedAt: post.publishedAt,
+      topics: post.topics,
+      image: `/social-preview/blog/${post.slug}`,
+      imageAlt: `${post.title}, by Joshua Dela Cruz`,
    });
 }
 
@@ -44,8 +47,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
    if (!post) notFound();
 
    const headings = getArticleSections(post.body);
-   const words = post.body.split(/\s+/).filter(Boolean).length;
-   const minutes = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+   const minutes = readingMinutes(post.body);
 
    // Posts are newest first: the previous (older) post follows this one in the list.
    const posts = getPublishedPosts();
@@ -55,6 +57,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
    return (
       <main id="main-content" tabIndex={-1} className="blog-main content-width">
+         <JsonLd data={articleJsonLd({ ...post, wordCount: wordCount(post.body) })} />
          <article className="blog-article">
             <Link className="blog-back-link" href="/blog">
                <FiArrowLeft aria-hidden="true" focusable="false" /> Back to blog
