@@ -686,7 +686,8 @@ img {
    height: auto;
 }
 .project-info {
-   flex: 1 1 320px;
+   /* 360px keeps the two project buttons on one line beside the media. */
+   flex: 1 1 360px;
    min-width: 0;
    display: flex;
    flex-direction: column;
