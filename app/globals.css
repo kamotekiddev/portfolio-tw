@@ -27,6 +27,9 @@
    --line-strong: rgba(23, 35, 31, 0.22);
    --chip: rgba(8, 109, 78, 0.09);
    --chip-ink: #075c42;
+   /* Phone menu: near-solid, because a blur nested in the header bar's blur does not
+      reach the page behind it, so a translucent panel let the hero text show through. */
+   --menu-panel: rgba(248, 249, 245, 0.97);
 }
 
 .dark {
@@ -46,6 +49,7 @@
    --line-strong: rgba(170, 220, 190, 0.28);
    --chip: rgba(100, 219, 163, 0.12);
    --chip-ink: #a7f3d0;
+   --menu-panel: rgba(16, 26, 22, 0.97);
 }
 
 * {
@@ -1300,10 +1304,9 @@ details[open] .disclosure-symbol::after {
       gap: 8px;
       padding: 8px;
       border-radius: 24px;
-      background: var(--glass-strong);
+      background: var(--menu-panel);
       border: 1px solid var(--line);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 40px rgba(7, 17, 13, 0.14);
    }
    .header-panel[data-enhanced][data-open] {
       display: flex;
