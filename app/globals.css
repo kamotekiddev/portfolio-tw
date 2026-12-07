@@ -582,6 +582,12 @@ img {
    gap: 12px;
    padding-top: 8px;
 }
+/* Phones: slimmer padding keeps both hero buttons (each with an arrow) on one line. */
+@media (max-width: 480px) {
+   .hero-actions .btn {
+      padding: 0 18px;
+   }
+}
 .now-card {
    flex: 1 1 300px;
    max-width: 420px;
