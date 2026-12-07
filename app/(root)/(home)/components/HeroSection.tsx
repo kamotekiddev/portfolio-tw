@@ -47,9 +47,10 @@ export default function HeroSection() {
             </div>
          </div>
          <aside className="now-card glass" aria-labelledby="now-heading">
-            <h2 id="now-heading" className="kicker">
+            {/* A label, not a heading: it names the aside but is not a page section. */}
+            <p id="now-heading" className="kicker">
                Now
-            </h2>
+            </p>
             <ul>
                <li>
                   <strong>
