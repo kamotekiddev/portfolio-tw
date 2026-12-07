@@ -30,7 +30,8 @@ export async function generateMetadata({
    if (!post) notFound();
 
    return blogMetadata({
-      title: post.title,
+      // Same "— Joshua Dela Cruz" suffix as the home and blog index titles.
+      title: `${post.title} — Joshua Dela Cruz`,
       description: post.summary,
       path: `/blog/${post.slug}`,
       publishedAt: post.publishedAt,

@@ -1,3 +1,4 @@
+import { FiArrowUpRight } from "react-icons/fi";
 import experiences from "@/data/experiences";
 
 export default function ExperienceSection() {
@@ -35,6 +36,7 @@ export default function ExperienceSection() {
                               rel="noopener noreferrer"
                            >
                               {experience.company.name}
+                              <FiArrowUpRight aria-hidden="true" focusable="false" />
                            </a>
                         ) : (
                            experience.company.name

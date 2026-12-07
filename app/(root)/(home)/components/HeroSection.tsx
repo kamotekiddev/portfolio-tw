@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiArrowDownRight } from "react-icons/fi";
+import { FiArrowDownRight, FiArrowUpRight } from "react-icons/fi";
 import { contactLinks } from "@/data/social-links";
 import experiences from "@/data/experiences";
 import projects from "@/data/projects";
@@ -41,14 +41,16 @@ export default function HeroSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                >
-                  Let’s talk
+                  Let’s talk{" "}
+                  <FiArrowUpRight aria-hidden="true" focusable="false" />
                </a>
             </div>
          </div>
          <aside className="now-card glass" aria-labelledby="now-heading">
-            <h2 id="now-heading" className="kicker">
+            {/* A label, not a heading: it names the aside but is not a page section. */}
+            <p id="now-heading" className="kicker">
                Now
-            </h2>
+            </p>
             <ul>
                <li>
                   <strong>

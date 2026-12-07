@@ -2,7 +2,7 @@
 {
   "title": "The Code Was Never the Hard Part",
   "slug": "the-code-was-never-the-hard-part",
-  "summary": "I'm building a project, and lately the code isn't what slows me down. It's the questions about the business that I can't answer yet.",
+  "summary": "I’m building a project, and lately the code isn’t what slows me down. It’s the questions about the business that I can’t answer yet.",
   "publishedAt": "2026-11-12",
   "status": "published",
   "topics": ["Side Projects", "Product Thinking", "Reflection"]

@@ -36,7 +36,8 @@ export default function ContactSection() {
                      target="_blank"
                      rel="noopener noreferrer"
                   >
-                     GitHub
+                     GitHub{" "}
+                     <FiArrowUpRight aria-hidden="true" focusable="false" />
                   </a>
                </div>
             </div>

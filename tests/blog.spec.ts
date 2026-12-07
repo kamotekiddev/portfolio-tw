@@ -154,10 +154,10 @@ test('article metadata uses the intended site origin and article-specific fields
     'href',
     `${fixtureOrigin}/blog/${publishedFixture.slug}`,
   );
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', publishedFixture.title);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${publishedFixture.title} — Joshua Dela Cruz`);
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', publishedFixture.summary);
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
-  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', publishedFixture.title);
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', `${publishedFixture.title} — Joshua Dela Cruz`);
   await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute('content', publishedFixture.summary);
 });
 

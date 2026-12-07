@@ -27,6 +27,9 @@
    --line-strong: rgba(23, 35, 31, 0.22);
    --chip: rgba(8, 109, 78, 0.09);
    --chip-ink: #075c42;
+   /* Phone menu: solid, because a blur nested in the header bar's blur does not reach
+      the page behind it, so even a 97% panel let the hero text show through in Chromium. */
+   --menu-panel: #f8f9f5;
 }
 
 .dark {
@@ -46,6 +49,8 @@
    --line-strong: rgba(170, 220, 190, 0.28);
    --chip: rgba(100, 219, 163, 0.12);
    --chip-ink: #a7f3d0;
+   --image-ground: var(--surface);
+   --menu-panel: #101a16;
 }
 
 * {
@@ -162,6 +167,7 @@ img {
 .text-link {
    display: inline-flex;
    align-items: center;
+   gap: 8px;
    min-height: 44px;
    text-decoration: underline;
    text-underline-offset: 6px;
@@ -576,6 +582,26 @@ img {
    gap: 12px;
    padding-top: 8px;
 }
+/* Phones: slimmer padding keeps both hero buttons (each with an arrow) on one line. */
+@media (max-width: 480px) {
+   .hero-actions .btn {
+      padding: 0 18px;
+   }
+}
+/* Narrow phones (320-360px): tighter still so the pair does not wrap to two rows. */
+@media (max-width: 374px) {
+   .hero-actions {
+      flex-wrap: nowrap;
+      gap: 8px;
+   }
+   .hero-actions .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+      font-size: 15px;
+   }
+}
 .now-card {
    flex: 1 1 300px;
    max-width: 420px;
@@ -617,6 +643,32 @@ img {
    text-decoration-color: var(--line-strong);
    text-underline-offset: 4px;
 }
+/* Tablet: the card wraps under the hero copy (below ~980px). Rather than a 420px card
+   with empty space beside it, span the row and set the three items side by side. */
+@media (min-width: 640px) and (max-width: 979px) {
+   .now-card {
+      flex-basis: 100%;
+      max-width: none;
+   }
+   .now-card ul {
+      flex-direction: row;
+   }
+   .now-card li {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 20px;
+   }
+   .now-card li + li {
+      border-top: 0;
+      border-left: 1px solid var(--line);
+   }
+   .now-card li:first-child {
+      padding-left: 0;
+   }
+   .now-card li:last-child {
+      padding-right: 0;
+   }
+}
 
 /* Projects */
 .project-list {
@@ -643,7 +695,10 @@ img {
    border: 1px solid var(--line);
    overflow: hidden;
 }
+/* Sized to the image, not stretched to the text column's height, so no empty band shows
+   below the screenshot when the copy is taller. */
 .project-image {
+   align-self: flex-start;
    background: var(--image-ground);
 }
 .project-image img {
@@ -651,7 +706,8 @@ img {
    height: auto;
 }
 .project-info {
-   flex: 1 1 320px;
+   /* 360px keeps the two project buttons on one line beside the media. */
+   flex: 1 1 360px;
    min-width: 0;
    display: flex;
    flex-direction: column;
@@ -741,9 +797,15 @@ img {
    flex-wrap: wrap;
    gap: 8px;
 }
+/* A grid, not wrapping flex, so a fifth service never stretches across its own row:
+   five across when they fit, otherwise rows of equal tiles. */
+.diagram-services > div {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+}
 .diagram-services > div span {
-   flex: 1 1 90px;
-   padding: 10px;
+   min-width: 0;
+   padding: 10px 6px;
    border-radius: 10px;
    background: var(--chip);
    text-align: center;
@@ -850,6 +912,12 @@ details[open] .disclosure-symbol::after {
    font-size: var(--type-small);
 }
 .timeline-role a {
+   /* Taller hit area without moving the line: 44px box, negative block margin. */
+   display: inline-flex;
+   align-items: center;
+   gap: 4px;
+   min-height: 44px;
+   margin-block: -11px;
    text-decoration: underline;
    text-decoration-color: var(--line-strong);
    text-underline-offset: 4px;
@@ -927,9 +995,10 @@ details[open] .disclosure-symbol::after {
 }
 
 /* Blog posts on the home page; the whole card is the post link. */
+/* One column until three fit, so tablets never show two cards and a lone stretched third. */
 .post-cards {
-   display: flex;
-   flex-wrap: wrap;
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
    gap: 16px;
    margin: 0;
    padding: 0;
@@ -937,7 +1006,6 @@ details[open] .disclosure-symbol::after {
 }
 .post-card {
    position: relative;
-   flex: 1 1 300px;
    display: flex;
    flex-direction: column;
    gap: 12px;
@@ -975,6 +1043,12 @@ details[open] .disclosure-symbol::after {
    line-height: 1.6;
 }
 
+@media (min-width: 960px) {
+   .post-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
+}
+
 /* Contact */
 .contact-panel {
    display: flex;
@@ -992,7 +1066,8 @@ details[open] .disclosure-symbol::after {
    gap: 14px;
 }
 .contact-title h2 {
-   font-size: clamp(40px, 5.6vw, 80px);
+   /* One step below the hero heading (clamp(40px, 5.4vw, 74px)) so the page keeps one h1. */
+   font-size: clamp(36px, 4.6vw, 64px);
    font-weight: 500;
    letter-spacing: -0.045em;
    line-height: 1.02;
@@ -1081,6 +1156,14 @@ details[open] .disclosure-symbol::after {
    gap: 8px;
    overflow-x: auto;
    padding-bottom: 4px;
+}
+/* Phones: fade the right edge so a cut-off chip reads as "scroll for more". */
+@media (max-width: 767px) {
+   .topic-filter {
+      padding-right: 32px;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+   }
 }
 .topic-filter button {
    flex: 0 0 auto;
@@ -1300,10 +1383,9 @@ details[open] .disclosure-symbol::after {
       gap: 8px;
       padding: 8px;
       border-radius: 24px;
-      background: var(--glass-strong);
+      background: var(--menu-panel);
       border: 1px solid var(--line);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 40px rgba(7, 17, 13, 0.14);
    }
    .header-panel[data-enhanced][data-open] {
       display: flex;

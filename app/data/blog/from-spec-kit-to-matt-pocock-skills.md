@@ -1,8 +1,8 @@
 ---json
 {
-  "title": "Why I Switched from GitHub Spec Kit to Matt Pocock's Agent Skills",
+  "title": "Why I Switched from GitHub Spec Kit to Matt Pocock’s Agent Skills",
   "slug": "from-spec-kit-to-matt-pocock-skills",
-  "summary": "I moved my main AI-assisted development workflow from GitHub Spec Kit to Matt Pocock's agent skills. Here is how the two differ and why the smaller, composable approach suits me better.",
+  "summary": "I moved my main AI-assisted development workflow from GitHub Spec Kit to Matt Pocock’s agent skills. Here is how the two differ and why the smaller, composable approach suits me better.",
   "publishedAt": "2026-11-27",
   "status": "published",
   "topics": ["Spec-Driven Development", "AI-Assisted Development", "Workflow"]
