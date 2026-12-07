@@ -968,9 +968,10 @@ details[open] .disclosure-symbol::after {
 }
 
 /* Blog posts on the home page; the whole card is the post link. */
+/* One column until three fit, so tablets never show two cards and a lone stretched third. */
 .post-cards {
-   display: flex;
-   flex-wrap: wrap;
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
    gap: 16px;
    margin: 0;
    padding: 0;
@@ -978,7 +979,6 @@ details[open] .disclosure-symbol::after {
 }
 .post-card {
    position: relative;
-   flex: 1 1 300px;
    display: flex;
    flex-direction: column;
    gap: 12px;
@@ -1014,6 +1014,12 @@ details[open] .disclosure-symbol::after {
    color: var(--muted);
    font-size: 15px;
    line-height: 1.6;
+}
+
+@media (min-width: 960px) {
+   .post-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+   }
 }
 
 /* Contact */
