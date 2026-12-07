@@ -776,9 +776,15 @@ img {
    flex-wrap: wrap;
    gap: 8px;
 }
+/* A grid, not wrapping flex, so a fifth service never stretches across its own row:
+   five across when they fit, otherwise rows of equal tiles. */
+.diagram-services > div {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+}
 .diagram-services > div span {
-   flex: 1 1 90px;
-   padding: 10px;
+   min-width: 0;
+   padding: 10px 6px;
    border-radius: 10px;
    background: var(--chip);
    text-align: center;
