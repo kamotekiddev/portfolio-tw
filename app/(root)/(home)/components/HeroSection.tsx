@@ -21,8 +21,11 @@ export default function HeroSection() {
                <span className="status-dot" aria-hidden="true" />
                Open to software engineering roles
             </p>
-            <p className="kicker">Joshua Dela Cruz · Software Engineer</p>
+            <p className="kicker" aria-hidden="true">Joshua Dela Cruz · Software Engineer</p>
             <h1 id="hero-heading" className="hero-heading">
+               {/* Name and role read first for search engines and screen readers;
+                   the kicker above already shows them visually. */}
+               <span className="sr-only">Joshua Dela Cruz, Software Engineer: </span>
                I design systems and build apps.
             </h1>
             <p className="hero-intro">

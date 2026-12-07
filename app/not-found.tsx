@@ -1,4 +1,10 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+   title: "Page not found — Joshua Dela Cruz",
+   robots: { index: false, follow: true },
+};
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
