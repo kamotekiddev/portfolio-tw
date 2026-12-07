@@ -27,9 +27,9 @@
    --line-strong: rgba(23, 35, 31, 0.22);
    --chip: rgba(8, 109, 78, 0.09);
    --chip-ink: #075c42;
-   /* Phone menu: near-solid, because a blur nested in the header bar's blur does not
-      reach the page behind it, so a translucent panel let the hero text show through. */
-   --menu-panel: rgba(248, 249, 245, 0.97);
+   /* Phone menu: solid, because a blur nested in the header bar's blur does not reach
+      the page behind it, so even a 97% panel let the hero text show through in Chromium. */
+   --menu-panel: #f8f9f5;
 }
 
 .dark {
@@ -50,7 +50,7 @@
    --chip: rgba(100, 219, 163, 0.12);
    --chip-ink: #a7f3d0;
    --image-ground: var(--surface);
-   --menu-panel: rgba(16, 26, 22, 0.97);
+   --menu-panel: #101a16;
 }
 
 * {
