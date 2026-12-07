@@ -49,6 +49,7 @@
    --line-strong: rgba(170, 220, 190, 0.28);
    --chip: rgba(100, 219, 163, 0.12);
    --chip-ink: #a7f3d0;
+   --image-ground: var(--surface);
    --menu-panel: rgba(16, 26, 22, 0.97);
 }
 
@@ -647,7 +648,10 @@ img {
    border: 1px solid var(--line);
    overflow: hidden;
 }
+/* Sized to the image, not stretched to the text column's height, so no empty band shows
+   below the screenshot when the copy is taller. */
 .project-image {
+   align-self: flex-start;
    background: var(--image-ground);
 }
 .project-image img {
