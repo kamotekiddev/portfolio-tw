@@ -781,7 +781,7 @@ img {
    five across when they fit, otherwise rows of equal tiles. */
 .diagram-services > div {
    display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+   grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
 }
 .diagram-services > div span {
    min-width: 0;
