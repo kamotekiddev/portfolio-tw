@@ -1137,6 +1137,14 @@ details[open] .disclosure-symbol::after {
    overflow-x: auto;
    padding-bottom: 4px;
 }
+/* Phones: fade the right edge so a cut-off chip reads as "scroll for more". */
+@media (max-width: 767px) {
+   .topic-filter {
+      padding-right: 24px;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+   }
+}
 .topic-filter button {
    flex: 0 0 auto;
    min-height: 44px;
