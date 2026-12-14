@@ -13,7 +13,7 @@
     "test:blog:e2e": "playwright test"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.1.10",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "20.4.2",
     "@types/react": "19.1.8",
     "@types/react-dom": "19.1.6",
@@ -21,10 +21,10 @@
     "clsx": "^2.0.0",
     "date-fns": "^2.30.0",
     "eslint": "8.44.0",
-    "eslint-config-next": "15.3.3",
+    "eslint-config-next": "15.5.29",
     "framer-motion": "^12.18.1",
     "gray-matter": "^4.0.3",
-    "next": "15.3.8",
+    "next": "15.5.29",
     "next-themes": "^0.4.6",
     "ogl": "^1.0.11",
     "react": "19.1.0",
@@ -49,6 +49,7 @@
   },
   "overrides": {
     "@types/react": "19.1.8",
-    "@types/react-dom": "19.1.6"
+    "@types/react-dom": "19.1.6",
+    "postcss@^8.0.0": "^8.5.35"
   }
 }
